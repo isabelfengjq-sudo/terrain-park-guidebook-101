@@ -12,8 +12,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install "modal==1.7.0" pyyaml
@@ -22,10 +22,19 @@ jobs:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
         run: |
-          if [ -z "$MODAL_TOKEN_ID" ]; then
-            echo "::warning title=GPU job::No MODAL_TOKEN_ID secret, so nothing was deployed"
+          if [ -z "$MODAL_TOKEN_ID" ] && [ -z "$MODAL_TOKEN_SECRET" ]; then
+            echo "::warning title=GPU job::No Modal token secrets, so nothing was deployed"
             exit 0
           fi
+          for v in MODAL_TOKEN_ID MODAL_TOKEN_SECRET; do
+            val="${!v}"
+            if [ -z "$val" ]; then
+              echo "::error title=Missing secret::$v is empty: add it under Settings, Secrets and variables, Actions"
+              exit 1
+            fi
+            # Shape only (never the value): Modal ids start ak-, secrets as-.
+            echo "::notice title=$v::${#val} characters, starts ${val:0:3}"
+          done
           export TP101_ENDPOINT_KEY=$(python -c "import os,sys; sys.path.insert(0, 'pipeline'); \
             from gvhmr_modal import endpoint_key; print(endpoint_key(os.environ['MODAL_TOKEN_SECRET']))")
           set +e
