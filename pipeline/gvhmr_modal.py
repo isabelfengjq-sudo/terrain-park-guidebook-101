@@ -141,14 +141,30 @@ _endpoint_secrets = ([modal.Secret.from_local_environ(["TP101_ENDPOINT_KEY"])]
 @modal.asgi_app()
 def web():
     """POST /submit (video bytes) -> {"call_id"}; GET /result/<call_id> -> .npz, or 202 while running."""
+    import traceback
+
     from fastapi import FastAPI, Header, HTTPException, Request, Response
+    from fastapi.responses import PlainTextResponse
 
     api = FastAPI()
 
-    def check(authorization: str | None) -> None:
+    def authorized(authorization: str | None) -> bool:
         key = os.environ.get("TP101_ENDPOINT_KEY", "")
-        if not key or not hmac.compare_digest(authorization or "", f"Bearer {key}"):
+        return bool(key) and hmac.compare_digest(authorization or "", f"Bearer {key}")
+
+    def check(authorization: str | None) -> None:
+        if not authorized(authorization):
             raise HTTPException(status_code=401, detail="bad key")
+
+    @api.middleware("http")
+    async def explain_errors(request: Request, call_next):
+        """On a crash, show the traceback to the key holder only (logs need Modal's gRPC API)."""
+        try:
+            return await call_next(request)
+        except Exception:
+            if authorized(request.headers.get("authorization")):
+                return PlainTextResponse(traceback.format_exc(), status_code=500)
+            raise
 
     @api.get("/health")
     def health(authorization: str | None = Header(default=None)):
@@ -161,7 +177,7 @@ def web():
                      authorization: str | None = Header(default=None)):
         check(authorization)
         video = await request.body()
-        call = recover.spawn(video, suffix, start, end, static_camera, crop)
+        call = await recover.spawn.aio(video, suffix, start, end, static_camera, crop)
         return {"call_id": call.object_id}
 
     @api.get("/result/{call_id}")
