@@ -38,7 +38,9 @@ jobs:
               exit 1
             fi
             # Shape only (never the value): Modal ids start ak-, secrets as-.
-            echo "::notice title=$v::${#val} characters, starts ${val:0:3}"
+            # A short hash lets you compare with a local copy without revealing it.
+            fp=$(printf %s "$val" | sha256sum | cut -c1-8)
+            echo "::notice title=$v::${#val} characters, starts ${val:0:3}, sha256 $fp"
           done
           export TP101_ENDPOINT_KEY=$(python -c "import os,sys; sys.path.insert(0, 'pipeline'); \
             from gvhmr_modal import endpoint_key; print(endpoint_key(os.environ['MODAL_TOKEN_SECRET']))")
