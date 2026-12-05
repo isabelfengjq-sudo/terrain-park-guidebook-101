@@ -25,3 +25,6 @@ frames/
 pipeline/out/
 *.npz
 *.pkl
+
+# Photo scene renders (the graded web images are committed instead)
+art/photo/out/

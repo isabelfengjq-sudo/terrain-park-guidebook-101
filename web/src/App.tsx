@@ -6,18 +6,20 @@ import { Selector } from "./components/Selector";
 import { SwitchMode } from "./components/SwitchMode";
 import { Viewer } from "./components/Viewer";
 import { loadContent, loadMotion, loadSkeleton } from "./data";
-import { Lodge } from "./lodge/Lodge";
+import { Lodge } from "./scenes/Lodge";
+import { Park } from "./scenes/Park";
 import type { Content, Gear, MotionFile, PhaseId, SkeletonSpec } from "./types";
 
 type Tab = "cues" | "switch" | "more";
 
-// No gear in the URL means the visitor is still at the lodge entrance.
-function readUrl(prev?: { feature: string; trick: string }) {
+// The URL says which page you are on: no gear is the lodge (pick your gear),
+// gear but no feature is the park (pick your feature), both is the guide.
+function readUrl(prev?: { trick: string }) {
   const p = new URLSearchParams(window.location.search);
   const g = p.get("gear");
   return {
     gear: (g === "ski" || g === "snowboard" ? g : null) as Gear | null,
-    feature: p.get("feature") ?? prev?.feature ?? "flat_box",
+    feature: p.get("feature"),
     trick: p.get("trick") ?? prev?.trick ?? "fifty_fifty",
   };
 }
@@ -41,14 +43,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // Going back to the rack keeps the feature and trick you had open.
+    // Back and forward move between the lodge, the park and the guide.
     const onPop = () => setSel((s) => readUrl(s));
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   useEffect(() => {
-    if (!gear) return;
+    if (!gear || !feature) return;
     const url = new URL(window.location.href);
     url.searchParams.set("gear", gear);
     url.searchParams.set("feature", feature);
@@ -60,27 +62,39 @@ export default function App() {
 
   const onPhase = useCallback((p: PhaseId) => setPhase(p), []);
 
-  const pickGear = useCallback((g: Gear) => {
+  const go = useCallback((params: { gear?: Gear; feature?: string }, state: object | null) => {
     const url = new URL(window.location.href);
-    url.searchParams.set("gear", g);
-    window.history.pushState({ fromLodge: true }, "", url);
-    setSel((s) => ({ ...s, gear: g }));
+    url.search = "";
+    if (params.gear) url.searchParams.set("gear", params.gear);
+    if (params.feature) url.searchParams.set("feature", params.feature);
+    window.history.pushState(state, "", url);
+    setSel((s) => ({ ...s, gear: params.gear ?? null, feature: params.feature ?? null }));
     window.scrollTo(0, 0);
   }, []);
 
+  // Lodge -> park -> guide. Going back a step uses the browser's history when
+  // we came that way, so Back and our own buttons agree.
+  const pickGear = useCallback((g: Gear) => go({ gear: g }, { fromLodge: true }), [go]);
+  const pickFeature = useCallback((f: string) => gear && go({ gear, feature: f }, { fromPark: true }), [go, gear]);
+
   const toLodge = useCallback(() => {
-    if (window.history.state?.fromLodge) {
+    if (!feature && window.history.state?.fromLodge) {
       window.history.back();
       return;
     }
-    const url = new URL(window.location.href);
-    url.searchParams.delete("gear");
-    window.history.pushState(null, "", url);
-    setSel((s) => ({ ...s, gear: null }));
-    window.scrollTo(0, 0);
-  }, []);
+    go({}, null);
+  }, [go, feature]);
+
+  const toPark = useCallback(() => {
+    if (window.history.state?.fromPark) {
+      window.history.back();
+      return;
+    }
+    if (gear) go({ gear }, null);
+  }, [go, gear]);
 
   if (!gear) return <Lodge onPick={pickGear} />;
+  if (!feature) return <Park gear={gear} onPick={pickFeature} onChangeGear={toLodge} />;
   if (error) return <div className="state">Something went wrong loading the guide: {error}</div>;
   if (!content || !skeleton) return <div className="state">Loading the park…</div>;
 
@@ -112,6 +126,7 @@ export default function App() {
         feature={feature}
         trick={trick}
         onChangeGear={toLodge}
+        onChangeFeature={toPark}
         onFeature={(f) => setSel((s) => ({ ...s, feature: f }))}
         onTrick={(t) => setSel((s) => ({ ...s, trick: t }))}
       />

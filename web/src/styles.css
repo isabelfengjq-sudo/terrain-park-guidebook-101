@@ -53,6 +53,8 @@ a { color: var(--forest); }
 .feature-card svg { width: 44px; height: 20px; }
 .feature-card.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .feature-card.active span { color: var(--ink); }
+.park-view { align-self: center; font-size: 12px; font-weight: 600; color: var(--forest); background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 3px 8px; }
+.park-view:hover { background: var(--forest); border-color: var(--forest); color: #fff; }
 
 /* Layout */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "stage side" "about side"; grid-template-rows: auto 1fr; gap: 16px; margin-top: 16px; align-items: start; }

@@ -40,6 +40,7 @@ export function Selector(props: {
   feature: string;
   trick: string;
   onChangeGear: () => void;
+  onChangeFeature: () => void;
   onFeature: (f: string) => void;
   onTrick: (t: string) => void;
 }) {
@@ -67,6 +68,9 @@ export function Selector(props: {
               <span>{f.name}</span>
             </button>
           ))}
+          <button type="button" className="park-view" onClick={props.onChangeFeature} title="Back to the park">
+            Park view
+          </button>
         </div>
       </div>
       <div className="step">

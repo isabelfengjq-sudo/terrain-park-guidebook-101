@@ -2,7 +2,7 @@
 
 A pocket guidebook for terrain park tricks, built for riders who switch between skis and a snowboard.
 
-![Terrain Park 101: a lodge entrance with skis on the left of a wooden rack and snowboards on the right, under the title "Pick your gear"](docs/lodge.png)
+![Terrain Park 101: a 90s film snapshot of a ski lodge under snowy peaks, with a gondola overhead and two wooden racks in the snow, neon skis on the left and snowboards on the right, under the title "Pick your gear"](docs/lodge.jpg)
 
 Pick your gear off the rack, then the feature and the trick. Watch a 3D reference motion you can rotate to any angle, read the key cues for each phase (approach, takeoff, slide, exit) and check your own memo before you drop in. After the run, upload a clip a friend filmed and see where your form differed from the reference.
 
@@ -24,7 +24,9 @@ Work in progress. Phase 1, the trick guide site with hand-posed stand-in motion,
 
 ## The site
 
-The site opens at a lodge entrance: skis hang on the left of the rack and snowboards on the right, and picking one takes you into the guide for that gear. "Change" next to the gear, or the logo, walks you back to the rack, and the browser's back button does the same.
+The site opens on what looks like a 90s film snapshot of a ski lodge: a snow path runs up to a wooden chalet, a gondola climbs past the peaks behind it, and two A-frame racks stand in the snow, neon skis on the left and snowboards on the right. Pick one and the camera's aperture closes on it, then you are at the top of a terrain park, looking down a line of jumps, rails and boxes, with a red box on the left and a red tube on the right. Pick a feature and the guide opens for that gear and feature. Neither picture is a photo: both are 3D scenes built in Python and rendered with Blender's Cycles, then graded like film (faded blacks, warm highlights, halation, a little lens softness); grain, a light leak and the date stamp are added live. The browser's back button, the logo and the "Change" buttons walk you back a step at a time. Motion switches off when the visitor prefers reduced motion. How the pictures are made is in [art/photo](art/photo).
+
+![The second page: the top of a terrain park in the same film look, a run of jumps between pine forests, with a red box on the left and a red tube on the right, under the title "Pick your feature"](docs/park.jpg)
 
 ![The trick guide: a snowboarder in a 50-50 on a flat box, with cues by phase and a personal memo](docs/screenshot.png)
 
@@ -82,7 +84,8 @@ rig/         the body rig: dressed rider models and tricks built from their cues
 tp101/       Python package: schema checks, motion format, stand-in motion, pose metrics,
              recovery, quality scores, templates
 tests/       pytest suite
-web/         the website (React, TypeScript, three.js); web/src/lodge is the gear rack entrance
+web/         the website (React, TypeScript, three.js); web/src/scenes holds the lodge and park pages
+art/photo/   the 3D scenes and film grade behind those two pages (Blender as a Python module)
 web/public/  generated files the website reads (content, skeleton, motion clips, rider models)
 ```
 
