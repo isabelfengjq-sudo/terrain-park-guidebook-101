@@ -513,19 +513,23 @@
  "motions": {
   "fifty_fifty/ski/flat_box": {
    "file": "motion/fifty_fifty__ski__flat_box.json",
-   "source": "stand_in"
+   "source": "stand_in",
+   "takes": 0
   },
   "fifty_fifty/ski/tube": {
    "file": "motion/fifty_fifty__ski__tube.json",
-   "source": "stand_in"
+   "source": "stand_in",
+   "takes": 0
   },
   "fifty_fifty/snowboard/flat_box": {
    "file": "motion/fifty_fifty__snowboard__flat_box.json",
-   "source": "stand_in"
+   "source": "stand_in",
+   "takes": 0
   },
   "fifty_fifty/snowboard/tube": {
    "file": "motion/fifty_fifty__snowboard__tube.json",
-   "source": "stand_in"
+   "source": "stand_in",
+   "takes": 0
   }
  }
 }

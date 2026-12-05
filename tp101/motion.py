@@ -85,6 +85,24 @@ class Motion:
                    d["phases"], d.get("meta", {}))
 
 
+SOLE_BELOW_FOOT = 0.025  # sole of the boot below the foot (toe) joint, metres
+SOLE_BELOW_ANKLE = 0.085  # and below the ankle joint
+
+
+def lowest_sole(skel: Skeleton, pos: np.ndarray) -> np.ndarray:
+    """Height (T,) of the lowest point of either boot sole, from joint positions (T, J, 3)."""
+    feet = [skel.idx("left_foot"), skel.idx("right_foot")]
+    ankles = [skel.idx("left_ankle"), skel.idx("right_ankle")]
+    return np.concatenate([
+        pos[:, feet, 1] - SOLE_BELOW_FOOT, pos[:, ankles, 1] - SOLE_BELOW_ANKLE,
+    ], axis=1).min(axis=1)
+
+
+def feet_midpoint(skel: Skeleton, pos: np.ndarray) -> np.ndarray:
+    """Midpoint (T, 3) of the two ankles."""
+    return (pos[:, skel.idx("left_ankle")] + pos[:, skel.idx("right_ankle")]) / 2
+
+
 def forward_kinematics(skel: Skeleton, root_pos: np.ndarray, quats: np.ndarray):
     """Global joint positions (T, J, 3) and rotations (list of J Rotation stacks)."""
     n_j = len(skel.names)

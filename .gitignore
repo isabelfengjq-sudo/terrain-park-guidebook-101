@@ -17,3 +17,8 @@ frames/
 
 .DS_Store
 *.tsbuildinfo
+
+# GPU job output (raw recovered parameters) and body models stay out of the repository.
+pipeline/out/
+*.npz
+*.pkl

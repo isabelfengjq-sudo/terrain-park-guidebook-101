@@ -18,7 +18,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 from scipy.spatial.transform import Slerp
 
-from .motion import Motion, Skeleton, forward_kinematics
+from .motion import Motion, Skeleton, forward_kinematics, lowest_sole
 
 FPS = 30
 SPEED = 3.0  # m/s along the feature
@@ -159,10 +159,7 @@ def build_standin(skel: Skeleton, gear: str, feature: str) -> Motion:
 
     # Place the root so the lowest sole touches the surface, with arcs for the two airs.
     pos, _ = forward_kinematics(skel, root0, quats)
-    soles = np.concatenate([
-        pos[:, [skel.idx("left_foot"), skel.idx("right_foot")], 1] - 0.025,
-        pos[:, [skel.idx("left_ankle"), skel.idx("right_ankle")], 1] - 0.085,
-    ], axis=1).min(axis=1)
+    soles = lowest_sole(skel, pos)
     lift = -soles + GEAR_THICKNESS[gear]  # root height that puts the gear on y=0
     x = _x(times)
     y = geo.surface(x) + lift
@@ -193,5 +190,7 @@ def build_standin(skel: Skeleton, gear: str, feature: str) -> Motion:
         },
         "feature_geometry": {"top": geo.top, "ramp_start": geo.ramp_start,
                              "ramp_end": geo.ramp_end, "length": geo.length},
+        "events": {"pop": round(float(t_pop), 3), "on_feature": round(float(t_on), 3),
+                   "off_feature": round(float(t_leave), 3), "landed": round(float(t_ground), 3)},
     }
     return Motion(FPS, list(skel.names), np.stack([x, y, z], axis=1), quats, phases, meta)

@@ -77,6 +77,14 @@ export function Viewer(props: {
         <Scene skeleton={skeleton} clip={clip} gear={gear} refs={refs} preset={preset} />
         <div className="viewer-badge" title={source.note}>
           {source.kind === "stand_in" ? "Stand-in motion" : "Rider motion"}
+          {source.credits?.map((c) => (
+            <span key={c.credit}>
+              {" · "}
+              <a href={c.url} target="_blank" rel="noreferrer" style={{ color: "inherit" }}>
+                {c.credit}
+              </a>
+            </span>
+          ))}
         </div>
         <div className="viewer-presets" role="group" aria-label="Camera view">
           {(Object.keys(PRESET_LABEL) as CameraPreset[]).map((p) => (
