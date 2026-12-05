@@ -49,6 +49,17 @@ python pipeline/gvhmr_remote.py --video ~/clips/clip.mov --clip data/clips/<id>.
 Requests are signed with a key derived from the Modal token secret, so only the account
 owner can submit jobs.
 
+## What one camera can and can't give
+
+The pose (every joint's rotation) comes through well, and the preview script
+(`pipeline/preview.py`) draws it over the video to check by eye. Travel is weaker: GVHMR
+learned how far a body moves from its steps, so a rider gliding on a board barely moves
+in its world frame, especially with a panning camera. `tp101 recover` notices travel that
+is too slow to be real (under 1 m/s on the feature), keeps the pose and sideways sway, and
+rebuilds travel along the feature as a steady glide at the clip's `speed` (2.5 m/s if not
+given). The heading comes from the body: a snowboarder's lead foot, or a skier's hips.
+The motion file records which way it went (`meta.recovery.travel`).
+
 ## Credits and licences
 
 GVHMR: Shen et al., *World-Grounded Human Motion Recovery via Gravity-View Coordinates*,

@@ -191,3 +191,25 @@ def test_smoothing_removes_jitter_but_keeps_the_pose():
     b = summarize_by_phase(SKEL, smooth, "snowboard")["slide"]
     assert abs(a["knee_flexion"] - b["knee_flexion"]) < 3
     assert abs(a["fore_aft_balance"] - b["fore_aft_balance"]) < 0.03
+
+
+@pytest.mark.parametrize("gear,goofy", [("snowboard", False), ("snowboard", True), ("ski", False)])
+def test_glide_without_recovered_travel_is_rebuilt(gear, goofy):
+    """Video models often return a gliding rider almost standing still. Recovery keeps the
+    pose, finds the heading from the body, and rebuilds travel at the clip's speed."""
+    truth = build_standin(SKEL, gear, "flat_box")
+    hidden = hide(truth, goofy=goofy)
+    still = hidden["pelvis"].copy()
+    still[:, [0, 1]] = still[:1, [0, 1]]  # no travel left (z is up here, y is along the run)
+    hidden["pelvis"] = hidden["transl"] = still
+    clip = clip_for(truth, goofy).model_copy(update={"speed": 3.0})
+    got = recover_clip(SKEL, clip, hidden)
+    rec = got.meta["recovery"]
+    assert rec["travel"] == "synthesized" and rec["synthesized_speed"] == 3.0
+    slide = got.phase_mask("slide")
+    speed = np.diff(got.root_pos[slide, 0]) * got.fps
+    assert np.allclose(speed, 3.0, atol=0.05)  # along +X, at the clip's speed
+    # The pose is the stand-in's, whatever heading the hidden take had.
+    a = summarize_by_phase(SKEL, truth, gear)["slide"]
+    b = summarize_by_phase(SKEL, got, gear)["slide"]
+    assert abs(a["knee_flexion"] - b["knee_flexion"]) < 3

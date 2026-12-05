@@ -41,6 +41,8 @@ N_BODY = 22  # pelvis + 21 body joints, as in SMPL and SMPL-X
 ON_FEATURE_X = 0.25  # where the feet are when the gear lands on the feature (m from its start)
 APPROACH_KEEP = 2.5  # seconds kept before the pop
 EXIT_KEEP = 1.5  # seconds kept after landing
+MIN_SLIDE_SPEED = 1.0  # m/s: slower recovered travel on the feature is not believable
+DEFAULT_SLIDE_SPEED = 2.5  # m/s, a relaxed 50-50 on a park box
 
 
 class Strict(BaseModel):
@@ -87,6 +89,7 @@ class Clip(Strict):
     stance: Literal["regular", "goofy"] | None = None  # snowboard only
     camera: Literal["static", "moving"]
     crop: str | None = None  # ffmpeg crop "w:h:x:y", e.g. to drop the black bars of a phone edit
+    speed: float | None = Field(default=None, gt=0)  # m/s, used when travel isn't recovered
     source: ClipSource
     segment: Segment
     events: Events
@@ -144,6 +147,26 @@ def _up_rotation(skel: Skeleton, quats: np.ndarray) -> R:
         return R.identity()
     rot, _ = R.align_vectors([[0.0, 1.0, 0.0]], [v])
     return rot
+
+
+def travel_heading(skel: Skeleton, gear: str, root: np.ndarray, quats: np.ndarray,
+                   slide: np.ndarray) -> np.ndarray:
+    """Horizontal direction of travel during the slide, from the body's pose.
+
+    A snowboarder rides sideways, lead foot first: after goofy takes are mirrored, the
+    lead foot is the left one, so travel points from the right ankle to the left. A skier
+    faces the way they travel. Averaged over the slide.
+    """
+    pos, _ = forward_kinematics(skel, root, quats)
+    pos = pos[slide]
+    if gear == "snowboard":
+        d = pos[:, skel.idx("left_ankle")] - pos[:, skel.idx("right_ankle")]
+    else:
+        left = pos[:, skel.idx("left_hip")] - pos[:, skel.idx("right_hip")]
+        d = np.cross(left, [0.0, 1.0, 0.0])  # rest pose: +X is the left, +Y up, +Z forward
+    d = d.mean(axis=0)
+    d[1] = 0.0
+    return d / np.linalg.norm(d)
 
 
 def mirror_left_right(names: list[str], root_pos: np.ndarray, quats: np.ndarray):
@@ -299,14 +322,28 @@ def recover_clip(skel: Skeleton, clip: Clip, rec: dict[str, np.ndarray],
     if mirrored:
         root, quats = mirror_left_right(skel.names, root, quats)
 
-    # Travel direction on the feature becomes +X.
-    a, b = (np.interp(ev[k], times, np.arange(len(times))) for k in ("on_feature", "off_feature"))
-    d = root[round(b)] - root[round(a)]
+    # Travel direction on the feature becomes +X. The heading comes from the body, which
+    # one camera sees well, rather than from the recovered path, which it often doesn't.
+    slide = (times >= ev["on_feature"]) & (times <= ev["off_feature"])
+    d = travel_heading(skel, clip.gear, root, quats, slide)
     yaw = R.from_euler("y", np.arctan2(d[2], d[0]))
     root, quats = _apply_world(yaw, root, quats)
-    slide = (times >= ev["on_feature"]) & (times <= ev["off_feature"])
-    slide_pitch = float(np.degrees(np.arctan2(root[slide][-1, 1] - root[slide][0, 1],
-                                              root[slide][-1, 0] - root[slide][0, 0])))
+
+    # Video models learn travel from steps, so a rider gliding on a board barely moves in
+    # their world frame. When the recovered travel is too slow to be real, keep the
+    # recovered pose and sideways sway and replace travel along the feature with a steady
+    # glide at the clip's speed.
+    dur = ev["off_feature"] - ev["on_feature"]
+    recovered_speed = float(root[slide][-1, 0] - root[slide][0, 0]) / dur
+    synthesized = recovered_speed < MIN_SLIDE_SPEED
+    speed = clip.speed or DEFAULT_SLIDE_SPEED
+    if synthesized:
+        root = root.copy()
+        root[:, 0] = speed * (times - ev["on_feature"])
+        slide_pitch = 0.0
+    else:
+        slide_pitch = float(np.degrees(np.arctan2(root[slide][-1, 1] - root[slide][0, 1],
+                                                  root[slide][-1, 0] - root[slide][0, 0])))
 
     # Keep a window around the trick, resample, smooth.
     t0 = max(0.0, ev["pop"] - APPROACH_KEEP)
@@ -334,6 +371,9 @@ def recover_clip(skel: Skeleton, clip: Clip, rec: dict[str, np.ndarray],
             "clip": clip.id, "model": "GVHMR", "camera": clip.camera,
             "fps_in": rec["fps"], "smoothing_sigma_frames": sigma,
             "mirrored_from_goofy": mirrored, "slide_pitch_deg": round(slide_pitch, 1),
+            "recovered_slide_speed": round(recovered_speed, 2),
+            "travel": "synthesized" if synthesized else "recovered",
+            **({"synthesized_speed": speed} if synthesized else {}),
         },
     }
     return Motion(FPS, list(skel.names), root, quats, phases_from_events(ev, end), meta)
