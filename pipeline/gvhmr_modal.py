@@ -42,12 +42,13 @@ image = (
     .pip_install("setuptools<81", "wheel", "numpy")
     .run_commands("pip install --no-build-isolation chumpy==0.70")
     .pip_install(GVHMR)
-    .env({"HF_HOME": "/vol/hf", "XDG_CACHE_HOME": "/vol/xdg", "TORCH_HOME": "/vol/torch",
-          # checkpoints and the body model live in the volume, so later runs skip the downloads
-          "GVHMR_CHECKPOINTS": "/vol/gvhmr/checkpoints",
-          "GVHMR_BODY_MODELS": "/vol/gvhmr/body_models"})
 )
-# Mounted at /vol: the image already has a /cache folder, and Modal only mounts on empty paths.
+# Model downloads go to the volume, so later runs skip them. Set at run time, not with
+# Image.env: build steps that run after it (pip's cache under XDG_CACHE_HOME) would write
+# into the mount point, and Modal refuses to mount a volume on a non-empty folder.
+CACHE_ENV = {"HF_HOME": "/vol/hf", "XDG_CACHE_HOME": "/vol/xdg", "TORCH_HOME": "/vol/torch",
+             "GVHMR_CHECKPOINTS": "/vol/gvhmr/checkpoints",
+             "GVHMR_BODY_MODELS": "/vol/gvhmr/body_models"}
 cache = modal.Volume.from_name("tp101-gvhmr-cache", create_if_missing=True)
 logs = modal.Dict.from_name("tp101-gvhmr-logs", create_if_missing=True)  # call id -> log tail
 web_image = modal.Image.debian_slim(python_version="3.11").pip_install("fastapi[standard]")
@@ -104,6 +105,7 @@ def _recover(video: bytes, suffix: str, start: float, end: float, static_camera:
     import subprocess
     import tempfile
 
+    os.environ.update(CACHE_ENV)  # before gvhmr is imported: it reads these at import time
     import cv2
     import gvhmr
     import numpy as np
