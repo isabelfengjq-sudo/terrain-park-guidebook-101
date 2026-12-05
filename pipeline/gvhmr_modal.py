@@ -106,6 +106,12 @@ def _recover(video: bytes, suffix: str, start: float, end: float, static_camera:
     import tempfile
 
     os.environ.update(CACHE_ENV)  # before gvhmr is imported: it reads these at import time
+    body_model = Path(CACHE_ENV["GVHMR_BODY_MODELS"]) / "smplx/SMPLX_NEUTRAL.npz"
+    if not body_model.exists() and not (os.environ.get("SMPLX_USER") and (
+            os.environ.get("SMPLX_PW") or os.environ.get("SMPLX_PASSWORD"))):
+        names = sorted(k for k in os.environ if "SMPL" in k.upper())  # names only, never values
+        raise RuntimeError("the Modal secret `smplx` needs SMPLX_USER and SMPLX_PW set; "
+                           f"variables it gave: {names or 'none'}")
     import cv2
     import gvhmr
     import numpy as np
