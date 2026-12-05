@@ -1,0 +1,4 @@
+{
+  "flat_box": { "top": 0.3, "ramp_start": -1.6, "ramp_end": -0.1, "length": 4.2 },
+  "tube": { "top": 0.55, "ramp_start": -2.1, "ramp_end": -0.3, "length": 6.0 }
+}

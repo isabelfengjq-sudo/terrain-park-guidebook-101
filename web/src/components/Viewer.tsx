@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MotionClip } from "../motion";
+import { FIGURES } from "../scene/FigureRider";
 import { type CameraPreset, Scene, type PlaybackRefs } from "../scene/Scene";
 import type { Gear, MotionFile, PhaseId, SkeletonSpec } from "../types";
 import { PHASES } from "../types";
@@ -17,6 +18,12 @@ const PRESET_LABEL: Record<CameraPreset, string> = {
   front: "Front",
 };
 const SPEEDS = [0.25, 0.5, 1];
+const BADGE: Record<MotionFile["meta"]["source"]["kind"], string> = {
+  stand_in: "Stand-in motion",
+  rider_clip: "Rider motion",
+  rider_template: "Rider motion",
+  rig_reference: "Reference motion",
+};
 
 export function Viewer(props: {
   skeleton: SkeletonSpec;
@@ -35,6 +42,9 @@ export function Viewer(props: {
   const [speed, setSpeed] = useState(0.5);
   const [time, setTime] = useState(0);
   const [preset, setPreset] = useState<{ name: CameraPreset; nonce: number }>({ name: "angle", nonce: 0 });
+  const [figureByGear, setFigureByGear] = useState<Record<Gear, string>>({ ski: "racer", snowboard: "dusk" });
+  const figures = FIGURES[gear];
+  const showFigure = Boolean(motion.meta.figure_clip);
   const phase = clip.phaseAt(time);
 
   // Restart the clip when the gear or feature changes.
@@ -74,9 +84,16 @@ export function Viewer(props: {
   return (
     <div className="viewer">
       <div className="viewer-canvas">
-        <Scene skeleton={skeleton} clip={clip} gear={gear} refs={refs} preset={preset} />
+        <Scene
+          skeleton={skeleton}
+          clip={clip}
+          gear={gear}
+          refs={refs}
+          preset={preset}
+          figure={showFigure ? figureByGear[gear] : null}
+        />
         <div className="viewer-badge" title={source.note}>
-          {source.kind === "stand_in" ? "Stand-in motion" : "Rider motion"}
+          {BADGE[source.kind]}
           {source.credits?.map((c) => (
             <span key={c.credit}>
               {" · "}
@@ -97,6 +114,24 @@ export function Viewer(props: {
             </button>
           ))}
         </div>
+        {showFigure && (
+          <div
+            className="viewer-figures"
+            role="group"
+            aria-label="Rider"
+            style={{ position: "absolute", bottom: 10, right: 10, display: "flex", gap: 6 }}
+          >
+            {figures.map((f) => (
+              <button
+                key={f.id}
+                className={figureByGear[gear] === f.id ? "chip active" : "chip"}
+                onClick={() => setFigureByGear((s) => ({ ...s, [gear]: f.id }))}
+              >
+                {f.title}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="viewer-hint">Drag to rotate · pinch or scroll to zoom</div>
       </div>
 

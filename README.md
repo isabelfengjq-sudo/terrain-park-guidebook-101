@@ -13,14 +13,14 @@ Pick your gear off the rack, then the feature and the trick. Watch a 3D referenc
 | Part | What it involves |
 | --- | --- |
 | Trick database | Structured features, tricks, cues and sources, validated in CI |
-| Reference motion | 3D body motion recovered from credited clips with pretrained models, aligned by phase and averaged into a template |
+| Reference motion | 3D body motion recovered from rider clips with pretrained models, aligned by phase and averaged into a template; tricks built on a body rig and scored against it |
 | Pose metrics | Coaching cues ("don't lean back", "knees bent") turned into measurable quantities |
 | Clip coach | A rider's clip compared with the template, phase by phase |
 | Evaluation | Pose accuracy on snow, template stability, agreement with a human coach |
 
 ## Status
 
-Work in progress. Phase 1, the trick guide site with hand-posed stand-in motion, is built. Phase 2, under way, replaces the stand-in with motion recovered from credited rider clips: the pipeline below is built and tested, and the first clips are next.
+Work in progress. Phase 1, the trick guide site with hand-posed stand-in motion, is built. Phase 2, under way, brings real motion in two ways: motion recovered from rider clips (the pipeline is built, and the first snowboard takes on a flat box are in), and tricks built on a dressed body rig and tuned against those takes, which the site now plays.
 
 ## The site
 
@@ -35,6 +35,12 @@ cd web && npm install && npm run dev
 ```
 
 The site is built with React, TypeScript and three.js, and deploys to GitHub Pages from `main`.
+
+## Reference motion built on a body rig
+
+Video only gives the clips someone filmed. The rig builds a trick from its cues instead, on a full body with a skeleton, skin and gear, so any trick can be shown on any feature, by any of five retro riders, and with each common mistake (leaning back, eyes down, a caught edge, open shoulders). Every frame is solved with the gear laid flat on the feature, and the motion is written both as rider models for the viewer and as clips in the site's motion format, so the metrics and quality scores read it like video motion.
+
+The riders' video tunes it: against the three filmed snowboard takes on the flat box, the clean 50-50 is about as different from their average as two filmed takes are from each other (gap 1.09), with no jolts, no sinking and no floating on any of its 20 clips. See [rig/README.md](rig/README.md).
 
 ## Reference motion from video
 
@@ -58,25 +64,26 @@ See [pipeline/README.md](pipeline/README.md) to run it.
 
 A clip can pass every coaching metric and still look broken. These scores make that measurable, so changes to the pipeline are judged by numbers as well as by eye.
 
-| Score | What it catches | Stand-in clips |
-| --- | --- | --- |
-| Jolts per minute | A joint accelerating faster than about 6 g relative to the pelvis: a visible snap | 10.6 (the keyframes show) |
-| Sole gap on the feature | Boots floating above or sunk into the box or tube during the slide | 0 cm |
-| Line offset | Feet drifting off the feature's centre line during the slide | 1 to 5 cm |
-| Knee hyperextension | Knees bending backwards | 0% |
+| Score | What it catches | Stand-in clips | Rig reference |
+| --- | --- | --- | --- |
+| Jolts per minute | A joint accelerating faster than about 6 g relative to the pelvis: a visible snap | 10.6 (the keyframes show) | 0 |
+| Sole gap on the feature | Boots floating above or sunk into the box or tube during the slide | 0 cm | 0 cm |
+| Line offset | Feet drifting off the feature's centre line during the slide | 1 to 5 cm | 0 to 4 cm |
+| Knee hyperextension | Knees bending backwards | 0% | 0% |
 
 ## Repository layout
 
 ```
 data/        features, tricks, pose metrics and sources (YAML), plus the skeleton spec
 data/clips/  one annotation per rider clip: credit, segment, marked events
-data/motion/ recovered rider takes (motion data only, credited)
+data/motion/ recovered rider takes (motion data only); data/motion/rig/ the rig's reference clips
 pipeline/    the GPU job that runs GVHMR on Modal
+rig/         the body rig: dressed rider models and tricks built from their cues (Node)
 tp101/       Python package: schema checks, motion format, stand-in motion, pose metrics,
              recovery, quality scores, templates
 tests/       pytest suite
 web/         the website (React, TypeScript, three.js); web/src/lodge is the gear rack entrance
-web/public/  generated files the website reads (content, skeleton, motion clips)
+web/public/  generated files the website reads (content, skeleton, motion clips, rider models)
 ```
 
 ## Run it
@@ -105,7 +112,7 @@ All metrics are measured in the feature's frame (along it, across it, up), not t
 | Speed change | Change in speed in the last second before takeoff | Commit, don't slow down |
 | Head pitch | How far the head points down (a proxy for gaze) | Eyes on the end |
 
-Edge angle (flat base) is not measurable yet, because body models do not track skis or boards.
+Edge angle (flat base) is not measurable yet from video, because body models do not track skis or boards. The rig's riders carry their gear, so the caught edge shows on the figure.
 
 ## Sourcing
 

@@ -68,13 +68,22 @@ export interface Content {
   metrics: Metric[];
   sources: Record<string, Source>;
   tricks: Trick[];
-  motions: Record<string, { file: string; source: string; takes: number }>;
+  motions: Record<string, MotionEntry>;
 }
 
 export interface SkeletonSpec {
   name: string;
   rest_root_height: number;
   joints: { name: string; parent: string | null; offset: [number, number, number] }[];
+}
+
+export interface MotionEntry {
+  file: string;
+  source: string;
+  takes: number;
+  /** rig reference only: the clip in the rider models, and the common mistakes, each a clip of its own */
+  figure_clip?: string;
+  mistakes?: Record<string, { file: string; cue: string; figure_clip: string }>;
 }
 
 export interface MotionFile {
@@ -88,11 +97,14 @@ export interface MotionFile {
     feature: string;
     stance: string | null;
     source: {
-      kind: "stand_in" | "rider_clip" | "rider_template";
+      kind: "stand_in" | "rider_clip" | "rider_template" | "rig_reference";
       note: string;
       credits?: { credit: string; url: string }[];
     };
     feature_geometry: { top: number; ramp_start: number; ramp_end: number; length: number };
+    variant?: string; // rig reference: "clean" or a common mistake
+    cue?: string | null; // the cue a mistake breaks
+    figure_clip?: string; // the same clip in the rider models (public/riders/*.glb)
   };
   root_pos: [number, number, number][];
   quats: number[][];

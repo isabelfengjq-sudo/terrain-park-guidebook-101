@@ -1,0 +1,84 @@
+# The rider rig
+
+Video gives real motion, but only for the clips someone filmed. The rig builds a trick from its cues instead, on a full body with a skeleton, skin and gear, so any trick can be shown on any feature, by any rider, and with any common mistake. The riders' video then tunes it: the rig's 50-50 is scored against the average of the filmed takes, in units of take-to-take variation.
+
+It makes two things:
+
+| Output | What it is | Who reads it |
+| --- | --- | --- |
+| `web/public/riders/<look>.glb` | A dressed rider model (glTF 2.0): skinned body, gear anchors, and every clip as an animation | The site's 3D viewer |
+| `data/motion/rig/*.json` | The same clips on the site's SMPL skeleton (`tp101-motion/1`) | `python -m tp101 export`, the metrics, the quality scores and the clip coach |
+
+## The riders
+
+Five retro looks, each a body preset, an outfit and its gear (`looks.js`):
+
+| Look | Gear | Era | Air trick |
+| --- | --- | --- | --- |
+| `racer` Racing two-tone | ski | early '80s | spread eagle |
+| `neon` Neon one-piece | ski | late '80s | daffy |
+| `newschool` Newschool baggy | ski | late '90s | iron cross |
+| `dusk` Dusk session | snowboard | mid '80s | method |
+| `halfpipe` Neon halfpipe | snowboard | early '90s | indy |
+
+The outfit is a distance field over the body (`src/outfits.js`): a one-piece, a racing suit or baggy layers, with collars, belts, piping, cuffs, hair or a helmet, goggles or shades. It is meshed in the bind pose, skinned to the skeleton, coloured per material (seams softened, hair streaked) and simplified to 21,000 to 24,000 vertices with meshoptimizer, keeping colour seams. Each leg's cloth is clipped short of the midline below the crotch, so the legs never web together on a split.
+
+A model is about 2 MB and holds:
+
+- the skinned mesh (positions, normals, 8-bit vertex colours, 4 joint weights per vertex) and the skeleton's 59 bones;
+- gear anchors: `board`, or `ski_L` and `ski_R` with `pole_L` and `pole_R`, each with its `length` and `width`. Each anchor's frame is x across the gear, y out of its top and z along it, toward the nose or tip. The site draws the gear on them from the look's graphics, which are kept in the scene's `look` extras (our own wordmarks, no real brands);
+- the clips: `fifty_fifty/<feature>/<variant>` for both features and all five variants, plus `air/<move>`. Each clip has bone rotations (16-bit), root and moving bone translations, gear tracks, and extras with the phases, events, feature geometry and the cue a mistake breaks.
+
+## How a trick is built
+
+A trick is written as **key moments**, and the rig solves every frame (`src/fifty.js`, `src/solve.js`):
+
+1. **Plan** from the feature and the approach speed (3 m/s): where the rider pops, lands on the feature, leaves it and lands, with real ballistics for the two short airs.
+2. **Pose** at each moment: how deep the rider sinks (one number, 0 tall to 1 deepest, eased between moments), arms out for balance on a board, eyes to the end of the feature, shoulders closed over the board.
+3. **Solve**: the legs have one owner. The pose says how deep, the solver puts each boot in its binding (or keeps the skis parallel), and grounding comes last.
+4. **Place** in the site's frame (travel along +x, y up): the gear is laid flat and along the feature, and its lowest corner is set on the snow, the ramp or the feature's top.
+
+Each common mistake is the clean 50-50 with one change, faded in over the approach and out on the exit:
+
+| Variant | Cue it breaks | What changes |
+| --- | --- | --- |
+| `lean_back` | `dont_lean_back` | Weight on the tail: back knee folds, front leg straightens, trunk falls back (ski: hips behind the boots) |
+| `eyes_down` | `eyes_to_the_end` | Head drops to look at the feet |
+| `edge` | `flat_base` | The gear rides on an edge, tilted 9° across the feature |
+| `shoulders_open` | `shoulders_aligned_board` / `_ski` | Shoulders twist 32° off the gear |
+
+## Retargeting to the site's skeleton
+
+The rig's world rotations are measured from a T-pose facing +z, the same rest pose as SMPL's, so each SMPL joint takes the rotation of the rig bone it maps to (`src/retarget.js`). Where the two skeletons' bones point a little differently, a small swing turns the SMPL bone onto the rig's direction and keeps the twist. The root is then placed so the ankles sit where the rig's are and the boot soles rest on the gear. The motion clips use one body (the rig's default build), so the reference does not change with the figure on screen; the figures use their own bodies, on the same plan and time line.
+
+## Scores
+
+Every clip, clean and mistaken, on both features and both gears (20 clips), is held to the same quality scores as motion recovered from video (`tests/test_rig_motion.py`):
+
+| Score | Rig reference |
+| --- | --- |
+| Jolts per minute | 0 |
+| Sole gap on the feature | 0 cm, never sunk, never floating |
+| Knee hyperextension | 0% |
+| Line offset (ankles) | 0 cm on skis, 4 cm on a board: a snowboarder's ankles sit toward the heel edge |
+
+Against the three filmed snowboard takes on the flat box, the clean 50-50 scores a **gap of 1.09**: about as different from their average as two filmed takes are from each other. On the box itself the knees (140° against the riders' 142°), eyes (19° head pitch against 21°) and shoulders (16° off the board against 14°) all sit within the riders' own variation. Each mistake moves the metric of the cue it breaks: leaning back shifts the hips 0.2 leg lengths behind the feet, eyes down adds 10° (board) to 32° (skis) of head pitch, open shoulders add about 30°. The caught edge does not show in body metrics, since edge angle needs the gear; the figure shows it.
+
+## Run it
+
+```bash
+cd rig && npm install
+node bake.js              # every rider model (about a minute each); node bake.js dusk neon for some
+node motion.js            # the reference clips, in the site's format (about 45 s)
+cd .. && python -m tp101 export && pytest -q
+```
+
+`CELL=0.0065 RATIO=0.4 node bake.js` meshes finer and keeps more triangles.
+
+`vendor/human.js` is the body rig itself: skeleton, body measures, meshing, skinning, the ski and board solvers and a library of air tricks. It is generated elsewhere; do not edit it here.
+
+## Adding to it
+
+- **A look**: add an entry to `looks.js` (body preset, cut, head, eyes, parts, colours, gear graphics) and bake it. To show it on the site, add it to `FIGURES` in `web/src/scene/FigureRider.tsx`.
+- **A trick**: write its plan and key moments like `src/fifty.js`, add a solver entry like `fiftyFifty` in `src/solve.js`, then bake its clips and write its motion in `bake.js` and `motion.js`.
+- **A feature**: add its geometry to `features.json`. The plan works from its height, ramp and length.

@@ -1,6 +1,6 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { Vector3 } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { MotionClip } from "../motion";
@@ -8,6 +8,7 @@ import type { Gear, SkeletonSpec } from "../types";
 import { COLORS } from "./colors";
 import { Environment } from "./Environment";
 import { FeatureMesh } from "./Feature";
+import { FigureRider } from "./FigureRider";
 import { Rider } from "./Rider";
 
 export type CameraPreset = "side" | "angle" | "back" | "front";
@@ -89,9 +90,12 @@ export function Scene(props: {
   gear: Gear;
   refs: PlaybackRefs;
   preset: { name: CameraPreset; nonce: number };
+  figure?: string | null; // a dressed rider model to play the clip with, when the clip names one
 }) {
-  const { skeleton, clip, gear, refs, preset } = props;
+  const { skeleton, clip, gear, refs, preset, figure } = props;
   const rootRef = useRef(new Vector3(-7, 0.9, 0));
+  const figureClip = clip.file.meta.figure_clip;
+  const stick = <Rider skeleton={skeleton} clip={clip} gear={gear} timeRef={refs.time} rootRef={rootRef} />;
 
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ fov: 40, near: 0.05, far: 500, position: [-7, 1.5, 4.6] }}>
@@ -113,7 +117,14 @@ export function Scene(props: {
       <group position={[0, 0, 0]}>
         <FeatureMesh featureId={clip.file.meta.feature} geo={clip.file.meta.feature_geometry} />
       </group>
-      <Rider skeleton={skeleton} clip={clip} gear={gear} timeRef={refs.time} rootRef={rootRef} />
+      {figure && figureClip ? (
+        // the stick rider stands in while the model loads
+        <Suspense fallback={stick}>
+          <FigureRider figure={figure} clipName={figureClip} timeRef={refs.time} rootRef={rootRef} />
+        </Suspense>
+      ) : (
+        stick
+      )}
       <Clock clip={clip} refs={refs} />
       <OrbitControls makeDefault enablePan={false} minDistance={1.5} maxDistance={14} maxPolarAngle={Math.PI * 0.49} />
       <CameraRig rootRef={rootRef} preset={preset} />

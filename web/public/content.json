@@ -513,23 +513,115 @@
  "motions": {
   "fifty_fifty/ski/flat_box": {
    "file": "motion/fifty_fifty__ski__flat_box.json",
-   "source": "stand_in",
-   "takes": 0
+   "source": "rig_reference",
+   "takes": 0,
+   "figure_clip": "fifty_fifty/flat_box/clean",
+   "mistakes": {
+    "edge": {
+     "file": "motion/fifty_fifty__ski__flat_box__edge.json",
+     "cue": "flat_base",
+     "figure_clip": "fifty_fifty/flat_box/edge"
+    },
+    "eyes_down": {
+     "file": "motion/fifty_fifty__ski__flat_box__eyes_down.json",
+     "cue": "eyes_to_the_end",
+     "figure_clip": "fifty_fifty/flat_box/eyes_down"
+    },
+    "lean_back": {
+     "file": "motion/fifty_fifty__ski__flat_box__lean_back.json",
+     "cue": "dont_lean_back",
+     "figure_clip": "fifty_fifty/flat_box/lean_back"
+    },
+    "shoulders_open": {
+     "file": "motion/fifty_fifty__ski__flat_box__shoulders_open.json",
+     "cue": "shoulders_aligned_ski",
+     "figure_clip": "fifty_fifty/flat_box/shoulders_open"
+    }
+   }
   },
   "fifty_fifty/ski/tube": {
    "file": "motion/fifty_fifty__ski__tube.json",
-   "source": "stand_in",
-   "takes": 0
+   "source": "rig_reference",
+   "takes": 0,
+   "figure_clip": "fifty_fifty/tube/clean",
+   "mistakes": {
+    "edge": {
+     "file": "motion/fifty_fifty__ski__tube__edge.json",
+     "cue": "flat_base",
+     "figure_clip": "fifty_fifty/tube/edge"
+    },
+    "eyes_down": {
+     "file": "motion/fifty_fifty__ski__tube__eyes_down.json",
+     "cue": "eyes_to_the_end",
+     "figure_clip": "fifty_fifty/tube/eyes_down"
+    },
+    "lean_back": {
+     "file": "motion/fifty_fifty__ski__tube__lean_back.json",
+     "cue": "dont_lean_back",
+     "figure_clip": "fifty_fifty/tube/lean_back"
+    },
+    "shoulders_open": {
+     "file": "motion/fifty_fifty__ski__tube__shoulders_open.json",
+     "cue": "shoulders_aligned_ski",
+     "figure_clip": "fifty_fifty/tube/shoulders_open"
+    }
+   }
   },
   "fifty_fifty/snowboard/flat_box": {
    "file": "motion/fifty_fifty__snowboard__flat_box.json",
-   "source": "rider_template",
-   "takes": 3
+   "source": "rig_reference",
+   "takes": 3,
+   "figure_clip": "fifty_fifty/flat_box/clean",
+   "mistakes": {
+    "edge": {
+     "file": "motion/fifty_fifty__snowboard__flat_box__edge.json",
+     "cue": "flat_base",
+     "figure_clip": "fifty_fifty/flat_box/edge"
+    },
+    "eyes_down": {
+     "file": "motion/fifty_fifty__snowboard__flat_box__eyes_down.json",
+     "cue": "eyes_to_the_end",
+     "figure_clip": "fifty_fifty/flat_box/eyes_down"
+    },
+    "lean_back": {
+     "file": "motion/fifty_fifty__snowboard__flat_box__lean_back.json",
+     "cue": "dont_lean_back",
+     "figure_clip": "fifty_fifty/flat_box/lean_back"
+    },
+    "shoulders_open": {
+     "file": "motion/fifty_fifty__snowboard__flat_box__shoulders_open.json",
+     "cue": "shoulders_aligned_board",
+     "figure_clip": "fifty_fifty/flat_box/shoulders_open"
+    }
+   }
   },
   "fifty_fifty/snowboard/tube": {
    "file": "motion/fifty_fifty__snowboard__tube.json",
-   "source": "stand_in",
-   "takes": 0
+   "source": "rig_reference",
+   "takes": 0,
+   "figure_clip": "fifty_fifty/tube/clean",
+   "mistakes": {
+    "edge": {
+     "file": "motion/fifty_fifty__snowboard__tube__edge.json",
+     "cue": "flat_base",
+     "figure_clip": "fifty_fifty/tube/edge"
+    },
+    "eyes_down": {
+     "file": "motion/fifty_fifty__snowboard__tube__eyes_down.json",
+     "cue": "eyes_to_the_end",
+     "figure_clip": "fifty_fifty/tube/eyes_down"
+    },
+    "lean_back": {
+     "file": "motion/fifty_fifty__snowboard__tube__lean_back.json",
+     "cue": "dont_lean_back",
+     "figure_clip": "fifty_fifty/tube/lean_back"
+    },
+    "shoulders_open": {
+     "file": "motion/fifty_fifty__snowboard__tube__shoulders_open.json",
+     "cue": "shoulders_aligned_board",
+     "figure_clip": "fifty_fifty/tube/shoulders_open"
+    }
+   }
   }
  }
 }
