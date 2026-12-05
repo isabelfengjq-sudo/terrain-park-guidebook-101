@@ -1,0 +1,343 @@
+/* Pick your rider: an '80s-'90s ski poster. Cream paper printed in a few
+   inks, a striped sunset over the range, one poster per rider, and the same
+   film as the photo pages (grain, leak, vignette, date stamp). */
+/* dark behind the page, like the photo pages, so the closing aperture goes black */
+.riders-shell { background: #0d0f13; min-height: 100vh; min-height: 100svh; }
+.riders {
+  --paper: #f1e5c9;
+  --paper-hi: #fbf5e7;
+  --ink: #1f2a4d;
+  --red: #d23a2b;
+  --stamp: #ff8a1c;
+  --n: 3;
+  --pad: clamp(16px, 4vw, 64px);
+  --gap: clamp(18px, 2.8vw, 46px);
+  /* everything that is not a poster: top bar, title, the button under each poster, margins */
+  --chrome: calc(clamp(52px, 7vh, 72px) + 0.9 * clamp(44px, 6.4vw, 104px) + clamp(46px, 6vh, 60px) + 132px);
+  --pw: min(calc((100vw - 2 * var(--pad) - (var(--n) - 1) * var(--gap)) / var(--n)), calc((100svh - var(--chrome)) / 1.62), 400px);
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+}
+
+/* ---------- paper and print ---------- */
+.riders-paper,
+.riders-scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.riders-paper {
+  z-index: 1;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.16 0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 60% 45% at 12% 88%, rgba(170, 120, 60, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 92% 12%, rgba(170, 120, 60, 0.12), transparent 70%);
+  background-size: 240px 240px, auto, auto;
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+}
+.riders-scene { z-index: 0; }
+.riders-sun { transform-origin: 800px 330px; }
+
+/* ---------- top bar ---------- */
+.riders-top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(12px, 2vh, 20px) clamp(14px, 2.4vw, 30px);
+}
+.riders-brand,
+.riders-link { border: 0; cursor: pointer; font-family: inherit; }
+.riders-brand {
+  background: none;
+  padding: 0;
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(18px, 1.8vw, 24px);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.riders-link {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding: 6px 13px 5px;
+  border-radius: 999px;
+  background: rgba(251, 245, 231, 0.6);
+  box-shadow: 0 0 0 1.5px var(--ink) inset;
+  transition: background 0.2s, color 0.2s;
+}
+.riders-link:hover,
+.riders-link:focus-visible { background: var(--ink); color: var(--paper-hi); outline: none; }
+
+/* ---------- title: two inks, printed a hair out of register ---------- */
+.riders-title { position: relative; z-index: 3; text-align: center; padding: 0 12px; margin-top: clamp(0px, 1vh, 12px); }
+.riders-title h1 {
+  margin: 0;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(44px, 6.4vw, 104px);
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-shadow: 0.04em 0.035em 0 var(--red);
+}
+.riders-title p {
+  display: inline-block;
+  margin: clamp(10px, 1.6vh, 16px) 0 0;
+  font-weight: 600;
+  font-size: clamp(12px, 1.15vw, 17px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-hi);
+  background: var(--ink);
+  padding: 0.55em 1.6em 0.5em 1.8em;
+  /* a painted band with rough ends */
+  clip-path: polygon(1.2% 8%, 22% 0, 61% 6%, 98.6% 0, 100% 46%, 98.2% 100%, 70% 93%, 31% 100%, 0 94%, 1.6% 52%);
+  transform: rotate(-1deg);
+}
+
+/* ---------- the posters ---------- */
+.riders-row {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gap);
+  padding: clamp(10px, 2vh, 22px) var(--pad) clamp(30px, 5.5vh, 60px);
+}
+.rider {
+  flex: 0 0 var(--pw);
+  width: var(--pw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2vh, 18px);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rider:focus-visible { outline: none; }
+.poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  padding: 4% 4% 3.4%;
+  background: var(--paper-hi);
+  border-radius: 3px;
+  box-shadow: 0 1px 1px rgba(70, 45, 15, 0.22), 0 16px 30px -14px rgba(60, 35, 10, 0.55), 0 0 0 1px rgba(70, 45, 15, 0.08);
+  transform: rotate(var(--tilt));
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1), box-shadow 0.45s, filter 0.35s;
+}
+.poster-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #0b0f0d;
+}
+.poster-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
+.poster-mark {
+  position: absolute;
+  left: 5cqw;
+  top: 4.4cqw;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 5.4cqw;
+  line-height: 1;
+  color: var(--paper-hi);
+  letter-spacing: 0.02em;
+  opacity: 0.92;
+}
+.poster-season {
+  position: absolute;
+  right: 4cqw;
+  top: 4cqw;
+  display: grid;
+  place-items: center;
+  width: 13cqw;
+  height: 13cqw;
+  border-radius: 50%;
+  background: #ffd21f;
+  color: #17181d;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 5.8cqw;
+  line-height: 1;
+  box-shadow: 0 0 0 0.7cqw #17181d;
+}
+.poster-trick {
+  position: absolute;
+  left: 5cqw;
+  bottom: 4.2cqw;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  font-weight: 600;
+  font-size: 4.3cqw;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper-hi);
+}
+.poster-trick::before { content: ""; width: 6cqw; height: 0.5cqw; background: currentColor; }
+.poster-name {
+  /* one height for every name, so the posters line up whatever the name's length */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24.5cqw;
+  margin: 2.4cqw 0 0;
+  font-weight: 800;
+  font-style: italic;
+  font-size: var(--fit);
+  line-height: 0.86;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--name);
+  text-shadow: 0.05em 0.04em 0 var(--offset);
+}
+.poster-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+  margin-top: 3cqw;
+  padding: 2.1cqw 3cqw 1.9cqw 3.6cqw;
+  background: var(--band);
+  color: var(--band-text);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 4.7cqw;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  clip-path: polygon(0.8% 10%, 30% 0, 72% 8%, 99.2% 2%, 100% 50%, 99% 96%, 64% 100%, 24% 92%, 0 100%, 1% 54%);
+}
+.poster-bar { display: flex; gap: 0.6cqw; flex: none; }
+.poster-bar i { width: 3.4cqw; height: 3.4cqw; box-shadow: 0 0 0 0.35cqw rgba(255, 255, 255, 0.55); }
+
+.rider-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(13px, 1.2vw, 17px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--paper-hi);
+  background: var(--ink);
+  padding: 0.45em 1em 0.42em;
+  border-radius: 999px;
+  transition: background 0.25s, transform 0.25s;
+}
+.rider-cta svg { transition: transform 0.25s; }
+
+/* hover, focus, and the others stepping back */
+.rider.on .poster {
+  transform: translateY(-8px) rotate(0deg) scale(1.02);
+  box-shadow: 0 1px 1px rgba(70, 45, 15, 0.22), 0 28px 44px -18px rgba(60, 35, 10, 0.6), 0 0 0 1px rgba(70, 45, 15, 0.08);
+}
+.rider.on .poster-photo img { animation: flash 0.5s ease-out; }
+@keyframes flash {
+  0% { filter: brightness(1.9) contrast(0.85); }
+  100% { filter: none; }
+}
+.rider.on .rider-cta { background: var(--red); transform: translateY(-2px); }
+.rider.on .rider-cta svg { transform: translateX(3px); }
+.rider.off .poster { filter: saturate(0.6) brightness(0.95); }
+.rider:focus-visible .rider-cta { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* dots under the sliding posters (phones only) */
+.riders-dots { display: none; }
+
+/* ---------- film, warmer on paper ---------- */
+.riders .film { z-index: 6; }
+.riders .film-vignette { background: radial-gradient(ellipse 82% 78% at 50% 46%, transparent 58%, rgba(80, 50, 20, 0.34) 100%); }
+.riders .film-grain { opacity: 0.16; }
+
+/* ---------- leaving: the aperture closes on the chosen poster ---------- */
+.riders.leaving { animation: iris 0.9s cubic-bezier(0.55, 0, 0.45, 1) forwards; }
+
+/* ---------- phones and tall screens: the posters slide sideways ---------- */
+@media (max-aspect-ratio: 4/5) {
+  .riders {
+    --pw: min(74vw, calc((100svh - var(--chrome)) / 1.62), 460px);
+    --gap: 5vw;
+  }
+  .riders-row {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-inline: calc((100vw - var(--pw)) / 2);
+  }
+  .riders-row::-webkit-scrollbar { display: none; }
+  .rider { scroll-snap-align: center; }
+  /* the posters and their dots sit together in the middle of what's left */
+  .riders-row { flex: 0 0 auto; margin-top: auto; padding-bottom: 8px; }
+  .riders-dots {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 auto auto;
+    padding-bottom: 24px;
+  }
+  .riders-dots button {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .riders-dots button::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--ink) inset;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .riders-dots button.on::after { background: var(--red); box-shadow: none; transform: scale(1.2); }
+  .riders-sun { transform: translateY(-40px) scale(0.68); }
+  .riders-title p { letter-spacing: 0.14em; }
+  .date-stamp { bottom: 7px; }
+}
+@media (max-width: 520px) {
+  .riders-link { font-size: 12px; padding: 5px 10px 4px; }
+}
+.riders.still .film-grain,
+.riders.still .film-leak,
+.riders.still .rider.on .poster-photo img { animation: none; }
+.riders.still .poster { transition: none; }

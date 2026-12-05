@@ -5,20 +5,9 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { boardMesh, type FigureLook, poleMesh, skiMesh } from "./figureGear";
 
-// The dressed riders, baked by rig/bake.js: one glTF model per look, holding the skinned figure, its gear anchors and
-// every clip (the 50-50 on each feature, clean and with each common mistake, and the look's own air trick).
-export const FIGURES = {
-  ski: [
-    { id: "racer", title: "Racing two-tone" },
-    { id: "neon", title: "Neon one-piece" },
-    { id: "newschool", title: "Newschool baggy" },
-  ],
-  snowboard: [
-    { id: "dusk", title: "Dusk session" },
-    { id: "halfpipe", title: "Neon halfpipe" },
-  ],
-} as const;
-
+// The dressed riders (listed in rider/riders.ts), baked by rig/bake.js: one glTF model per look, holding the skinned
+// figure, its gear anchors and every clip (the 50-50 on each feature, clean and with each common mistake, and the
+// look's own air trick).
 export const figureUrl = (id: string) => `${import.meta.env.BASE_URL}riders/${id}.glb`;
 
 const pelvisPos = new Vector3();

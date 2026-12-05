@@ -24,9 +24,11 @@ Work in progress. Phase 1, the trick guide site with hand-posed stand-in motion,
 
 ## The site
 
-The site opens on what looks like a 90s film snapshot of a ski lodge: a snow path runs up to a wooden chalet, a gondola climbs past the peaks behind it, and two A-frame racks stand in the snow, neon skis on the left and snowboards on the right. Pick one and the camera's aperture closes on it, then you are at the top of a terrain park, looking down a line of jumps, rails and boxes, with a red box on the left and a red tube on the right. Pick a feature and the guide opens for that gear and feature. Neither picture is a photo: both are 3D scenes built in Python and rendered with Blender's Cycles, then graded like film (faded blacks, warm highlights, halation, a little lens softness); grain, a light leak and the date stamp are added live. The browser's back button, the logo and the "Change" buttons walk you back a step at a time. Motion switches off when the visitor prefers reduced motion. How the pictures are made is in [art/photo](art/photo).
+The site opens on what looks like a 90s film snapshot of a ski lodge: a snow path runs up to a wooden chalet, a gondola climbs past the peaks behind it, and two A-frame racks stand in the snow, neon skis on the left and snowboards on the right. Pick one and the camera's aperture closes on it, and you pick your rider from a page printed like an '80s ski poster: cream paper, a striped sunset over the range, ski tracks in the snow, and one poster for each rider on that gear, with a night-flash portrait of the rider throwing a trick (a daffy, a layout backflip, a rodeo 540 mute, a Japan air or a McTwist). The portraits are rendered on the same body rig as the 3D riders, and the rider you pick is the one the guide's viewer plays. Then you are at the top of a terrain park, looking down a line of jumps, rails and boxes, with a red box on the left and a red tube on the right. Pick a feature and the guide opens for that gear, rider and feature. Neither picture is a photo: both are 3D scenes built in Python and rendered with Blender's Cycles, then graded like film (faded blacks, warm highlights, halation, a little lens softness); grain, a light leak and the date stamp are added live. The browser's back button, the logo and the "Change" buttons walk you back a step at a time. Motion switches off when the visitor prefers reduced motion. How the pictures are made is in [art/photo](art/photo).
 
-![The second page: the top of a terrain park in the same film look, a run of jumps between pine forests, with a red box on the left and a red tube on the right, under the title "Pick your feature"](docs/park.jpg)
+![The rider page: "Pick your rider" in two-ink poster type over a striped sunset and a blue mountain range, with three posters of skiers, Neon throwing a daffy, Racer a layout backflip and Newschool a rodeo 540 mute, each shot at night with a flash](docs/riders.jpg)
+
+![The feature page: the top of a terrain park in the same film look, a run of jumps between pine forests, with a red box on the left and a red tube on the right, under the title "Pick your feature"](docs/park.jpg)
 
 ![The trick guide: a snowboarder in a 50-50 on a flat box, with cues by phase and a personal memo](docs/screenshot.png)
 
@@ -84,7 +86,8 @@ rig/         the body rig: dressed rider models and tricks built from their cues
 tp101/       Python package: schema checks, motion format, stand-in motion, pose metrics,
              recovery, quality scores, templates
 tests/       pytest suite
-web/         the website (React, TypeScript, three.js); web/src/scenes holds the lodge and park pages
+web/         the website (React, TypeScript, three.js); web/src/scenes holds the lodge and park pages,
+             web/src/rider the rider posters
 art/photo/   the 3D scenes and film grade behind those two pages (Blender as a Python module)
 web/public/  generated files the website reads (content, skeleton, motion clips, rider models)
 ```
