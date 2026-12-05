@@ -48,6 +48,7 @@ image = (
           "GVHMR_BODY_MODELS": "/cache/gvhmr/body_models"})
 )
 cache = modal.Volume.from_name("tp101-gvhmr-cache", create_if_missing=True)
+logs = modal.Dict.from_name("tp101-gvhmr-logs", create_if_missing=True)  # call id -> log tail
 web_image = modal.Image.debian_slim(python_version="3.11").pip_install("fastapi[standard]")
 KEY_CONTEXT = b"tp101-gvhmr-endpoint"
 
@@ -71,6 +72,33 @@ def _np(x):
               secrets=[modal.Secret.from_name("smplx")], max_containers=2)
 def recover(video: bytes, suffix: str, start: float, end: float, static_camera: bool,
             crop: str | None = None) -> bytes:
+    """Run the job with its output mirrored to a Modal Dict, for the endpoint's /log route."""
+    import sys
+    import threading
+
+    call_id = modal.current_function_call_id() or "local"
+    log_path = Path(f"/tmp/{call_id}.log")
+    log = log_path.open("w", buffering=1)
+    os.dup2(log.fileno(), 1)  # fd level, so subprocesses and C extensions land here too
+    os.dup2(log.fileno(), 2)
+    sys.stdout = sys.stderr = log
+    done = threading.Event()
+
+    def ship() -> None:
+        while not done.wait(10):
+            logs[call_id] = log_path.read_text(errors="replace")[-20000:]
+
+    threading.Thread(target=ship, daemon=True).start()
+    try:
+        return _recover(video, suffix, start, end, static_camera, crop)
+    finally:
+        done.set()
+        log.flush()
+        logs[call_id] = log_path.read_text(errors="replace")[-20000:]
+
+
+def _recover(video: bytes, suffix: str, start: float, end: float, static_camera: bool,
+             crop: str | None) -> bytes:
     import io
     import subprocess
     import tempfile
@@ -180,12 +208,26 @@ def web():
         call = await recover.spawn.aio(video, suffix, start, end, static_camera, crop)
         return {"call_id": call.object_id}
 
+    @api.get("/log/{call_id}")
+    async def log(call_id: str, authorization: str | None = Header(default=None)):
+        check(authorization)
+        text = await logs.get.aio(call_id, "")
+        return PlainTextResponse(text or "(no log yet)")
+
+    @api.post("/cancel/{call_id}")
+    async def cancel(call_id: str, authorization: str | None = Header(default=None)):
+        check(authorization)
+        await modal.FunctionCall.from_id(call_id).cancel.aio()
+        return {"cancelled": call_id}
+
     @api.get("/result/{call_id}")
     def result(call_id: str, authorization: str | None = Header(default=None)):
         check(authorization)
         try:
             data = modal.FunctionCall.from_id(call_id).get(timeout=0)
-        except TimeoutError:
+        except modal.exception.FunctionTimeoutError as e:
+            raise HTTPException(status_code=500, detail=f"the job timed out: {e}") from e
+        except TimeoutError:  # not finished yet
             return Response(status_code=202)
         except Exception as e:  # the job failed: pass its error back
             raise HTTPException(status_code=500, detail=f"{type(e).__name__}: {e}") from e
