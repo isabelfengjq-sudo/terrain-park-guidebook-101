@@ -146,6 +146,11 @@ def web():
         if not key or not hmac.compare_digest(authorization or "", f"Bearer {key}"):
             raise HTTPException(status_code=401, detail="bad key")
 
+    @api.get("/health")
+    def health(authorization: str | None = Header(default=None)):
+        check(authorization)  # a 200 here means the deploy and the key both work
+        return {"ok": True}
+
     @api.post("/submit")
     async def submit(request: Request, start: float, end: float, static_camera: bool,
                      suffix: str = ".mp4", crop: str | None = None,
