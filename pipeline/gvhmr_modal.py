@@ -23,8 +23,7 @@ well under a dollar of the free monthly credit. GVHMR (Shen et al., SIGGRAPH Asi
 licensed for non-commercial use only.
 """
 
-from __future__ import annotations
-
+# No `from __future__ import annotations`: FastAPI must see the endpoint's real types.
 import hashlib
 import hmac
 import os

@@ -47,7 +47,8 @@ def main() -> int:
         params["crop"] = c["crop"]
     r = requests.post(f"{a.url}/submit", params=params, data=video.read_bytes(), headers=auth,
                       timeout=300)
-    r.raise_for_status()
+    if r.status_code != 200:
+        sys.exit(f"submit failed ({r.status_code}): {r.text}")
     call_id = r.json()["call_id"]
     print(f"submitted {c['id']}: {call_id}", flush=True)
 
