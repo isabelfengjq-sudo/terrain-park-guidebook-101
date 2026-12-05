@@ -1,0 +1,16 @@
+schema_version: 1
+id: fifty_fifty__snowboard__flat_box__01
+trick: fifty_fifty
+gear: snowboard
+feature: flat_box
+stance: goofy
+camera: moving
+crop: "882:930:0:494"       # the edit is letterboxed in a 9:16 frame
+source:
+  credit: "Rider: a friend of the author (asked not to be named)"
+  creator: Isabel Feng
+  rider: null
+  url: null
+  terms: Footage used with the rider's full permission; only motion data is kept.
+segment: {start: 0.0, end: 2.8}
+events: {pop: 0.30, on_feature: 0.40, off_feature: 1.88, landed: 2.08}

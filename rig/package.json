@@ -1,0 +1,12 @@
+{
+  "name": "tp101-rig",
+  "private": true,
+  "description": "Bakes the riders: dressed figures on the body rig, and their tricks, into glTF models for the site.",
+  "scripts": {
+    "bake": "node bake.js",
+    "motion": "node motion.js"
+  },
+  "dependencies": {
+    "meshoptimizer": "^0.22.0"
+  }
+}

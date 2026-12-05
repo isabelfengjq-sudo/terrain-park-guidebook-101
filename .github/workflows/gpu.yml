@@ -1,0 +1,59 @@
+name: GPU job
+
+# Deploys pipeline/gvhmr_modal.py to Modal, so clips can be submitted over HTTPS with
+# pipeline/gvhmr_remote.py. Needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET:
+# just the ak-... and as-... values from `modal token set`, without --profile.
+
+on:
+  push:
+    paths: [pipeline/gvhmr_modal.py, .github/workflows/gpu.yml]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push replaces a deploy that hasn't finished.
+concurrency:
+  group: gpu-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install "modal==1.7.0" pyyaml
+      - name: Deploy to Modal
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          if [ -z "$MODAL_TOKEN_ID" ] && [ -z "$MODAL_TOKEN_SECRET" ]; then
+            echo "::warning title=GPU job::No Modal token secrets, so nothing was deployed"
+            exit 0
+          fi
+          for v in MODAL_TOKEN_ID MODAL_TOKEN_SECRET; do
+            val="${!v}"
+            if [ -z "$val" ]; then
+              echo "::error title=Missing secret::$v is empty: add it under Settings, Secrets and variables, Actions"
+              exit 1
+            fi
+            # Shape only (never the value): Modal ids start ak-, secrets as-.
+            # A short hash lets you compare with a local copy without revealing it.
+            fp=$(printf %s "$val" | sha256sum | cut -c1-8)
+            echo "::notice title=$v::${#val} characters, starts ${val:0:3}, sha256 $fp"
+          done
+          export TP101_ENDPOINT_KEY=$(python -c "import os,sys; sys.path.insert(0, 'pipeline'); \
+            from gvhmr_modal import endpoint_key; print(endpoint_key(os.environ['MODAL_TOKEN_SECRET']))")
+          set +e
+          modal deploy pipeline/gvhmr_modal.py > deploy.log 2>&1
+          status=$?
+          set -e
+          cat deploy.log
+          if [ $status -ne 0 ]; then
+            msg=$(tail -c 3000 deploy.log | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Modal deploy failed::$msg"
+            exit 1
+          fi
+          url=$(grep -o 'https://[A-Za-z0-9.-]*\.modal\.run' deploy.log | head -1)
+          echo "::notice title=GVHMR endpoint::$url"
