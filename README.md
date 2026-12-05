@@ -20,6 +20,42 @@ Pick your gear, the feature and the trick. Watch a 3D reference motion you can r
 
 Work in progress. Phase 1 (the trick guide site with stand-in motion) is under way.
 
+## Repository layout
+
+```
+data/        features, tricks, pose metrics and sources (YAML), plus the skeleton spec
+tp101/       Python package: schema checks, motion format, stand-in motion, pose metrics
+tests/       pytest suite
+web/public/  generated files the website reads (content, skeleton, motion clips)
+```
+
+## Run it
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m tp101 validate      # check every cue points to a real feature, metric and source
+pytest -q                     # data checks, motion checks and metric tests
+python -m tp101 export        # regenerate web/public from the data
+python -m tp101 metrics web/public/motion/fifty_fifty__ski__tube.json --gear ski
+```
+
+## Pose metrics
+
+All metrics are measured in the feature's frame (along it, across it, up), not the rider's body frame. That makes one metric mean the same thing on skis, where the rider faces down the feature, and on a snowboard, where they stand sideways.
+
+| Metric | What it measures | Cue it checks |
+| --- | --- | --- |
+| Fore-aft balance | Hips ahead of or behind the midpoint of the feet, along the feature | Stay centered, don't lean back |
+| Torso lean | Torso angle from vertical along the feature | Don't lean back |
+| Knee bend | Hip-knee-ankle angle | Knees bent, absorb the exit |
+| Lateral balance | Hips off the line of the feet, across the feature | Tube balance |
+| Shoulder alignment | Shoulder line against the ski or board direction (estimated from the feet) | Shoulders square or lined up |
+| Speed change | Change in speed in the last second before takeoff | Commit, don't slow down |
+| Head pitch | How far the head points down (a proxy for gaze) | Eyes on the end |
+
+Edge angle (flat base) is not measurable yet, because body models do not track skis or boards.
+
 ## Sourcing
 
 The repository stores only extracted motion data with credits, never source video or frames.

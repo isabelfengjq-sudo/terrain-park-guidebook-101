@@ -1,0 +1,66 @@
+# Pose metrics that turn coaching cues into numbers.
+# All metrics are computed in the FEATURE frame (x = along the feature, downhill;
+# y = across the feature; z = up), not the rider's body frame. That makes the same
+# metric mean the same thing on skis and on a snowboard, even though a skier faces
+# down the feature and a snowboarder stands sideways.
+schema_version: 1
+
+metrics:
+  - id: fore_aft_balance
+    name: Fore-aft balance
+    definition: >
+      Pelvis position along the feature axis minus the midpoint between the
+      two ankles, divided by leg length. Negative = weight behind the feet.
+    unit: fraction_of_leg_length
+    confidence: high
+
+  - id: lateral_balance
+    name: Lateral balance
+    definition: >
+      Pelvis offset across the feature (y) from the feature centerline,
+      relative to the midpoint of the feet. Large values = falling off the side.
+    unit: fraction_of_leg_length
+    confidence: medium   # needs the feature centerline, marked once per clip
+
+  - id: knee_flexion
+    name: Knee bend
+    definition: Mean hip-knee-ankle angle of both legs (180 deg = straight leg).
+    unit: degrees
+    confidence: high
+
+  - id: torso_pitch
+    name: Torso lean
+    definition: Angle of the pelvis-to-neck vector from vertical, signed along the feature axis.
+    unit: degrees
+    confidence: high
+
+  - id: head_pitch
+    name: Looking down
+    definition: >
+      Downward angle of the head's forward direction. A proxy for gaze only:
+      the model sees head orientation, not where the eyes look.
+    unit: degrees
+    confidence: low
+
+  - id: shoulder_alignment
+    name: Shoulder alignment
+    definition: >
+      Yaw angle between the shoulder line and the gear axis. Gear axis is
+      estimated from the feet: the ankle-to-ankle line for a snowboard, the
+      heel-to-toe direction for skis.
+    unit: degrees
+    confidence: medium
+
+  - id: approach_speed_change
+    name: Speed check on approach
+    definition: >
+      Percent change in pelvis speed along the feature over the last 1 s before
+      takeoff. Strongly negative = speed check.
+    unit: percent
+    confidence: medium   # relies on world-grounded trajectory; scale is approximate
+
+  - id: edge_angle
+    name: Edge angle
+    definition: Roll of the ski or board relative to the feature surface.
+    unit: degrees
+    confidence: not_measurable_yet   # body models do not track gear; future work

@@ -1,0 +1,39 @@
+# Terrain park features. Each feature has physical attributes that change how a
+# trick is ridden. Difficulty is relative (1 = easiest) for a first 50-50.
+schema_version: 1
+
+features:
+  - id: flat_box
+    name: Flat box
+    family: box
+    profile: flat            # flat | down | flat_down | down_flat_down | kinked | rainbow
+    cross_section: wide_flat # wide_flat | round | narrow_flat
+    surface: polymer top sheet (nylon or PVC) with steel coping on the edges
+    entry: [ride_on, gap_on]
+    typical_difficulty: 1
+    why_it_matters: >
+      A wide, flat, low feature is the most forgiving place to learn: the whole
+      ski or board is supported, so small edge mistakes are survivable.
+    rider_checks:
+      - Look at the landing. If it does not line up with the box, the box may be
+        tilted or not on the fall line (sun can melt snow on one side).
+      - Ride-on entry first; gap-on (small pop) once 50-50s feel easy.
+    sources: [roberts_handbook, sa_first_5050, nzsia_box_5050]
+
+  - id: tube
+    name: Tube
+    family: rail
+    profile: flat
+    cross_section: round
+    diameter_in: [18, 24]    # wide steel pipe, estimated from Isabel's photo (not a thin 3-6 in pipe rail)
+    surface: painted steel pipe on two posts
+    entry: [ride_on, gap_on]
+    typical_difficulty: 2
+    why_it_matters: >
+      A round cross-section has no flat area to stabilise the board or skis, so
+      any edging or lateral lean tips you off. Balance corrections must be small
+      and come from the lower body.
+    rider_checks:
+      - Make 50-50s on boxes feel boring before trying a tube.
+      - Pick a tube that is flat, straight and low to the ground.
+    sources: [roberts_handbook, rhythm_box_to_rail, hk_rails_boxes]

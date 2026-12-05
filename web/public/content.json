@@ -1,0 +1,531 @@
+{
+ "features": [
+  {
+   "id": "flat_box",
+   "name": "Flat box",
+   "family": "box",
+   "profile": "flat",
+   "cross_section": "wide_flat",
+   "diameter_in": null,
+   "surface": "polymer top sheet (nylon or PVC) with steel coping on the edges",
+   "entry": [
+    "ride_on",
+    "gap_on"
+   ],
+   "typical_difficulty": 1,
+   "why_it_matters": "A wide, flat, low feature is the most forgiving place to learn: the whole ski or board is supported, so small edge mistakes are survivable.\n",
+   "rider_checks": [
+    "Look at the landing. If it does not line up with the box, the box may be tilted or not on the fall line (sun can melt snow on one side).",
+    "Ride-on entry first; gap-on (small pop) once 50-50s feel easy."
+   ],
+   "sources": [
+    "roberts_handbook",
+    "sa_first_5050",
+    "nzsia_box_5050"
+   ]
+  },
+  {
+   "id": "tube",
+   "name": "Tube",
+   "family": "rail",
+   "profile": "flat",
+   "cross_section": "round",
+   "diameter_in": [
+    18.0,
+    24.0
+   ],
+   "surface": "painted steel pipe on two posts",
+   "entry": [
+    "ride_on",
+    "gap_on"
+   ],
+   "typical_difficulty": 2,
+   "why_it_matters": "A round cross-section has no flat area to stabilise the board or skis, so any edging or lateral lean tips you off. Balance corrections must be small and come from the lower body.\n",
+   "rider_checks": [
+    "Make 50-50s on boxes feel boring before trying a tube.",
+    "Pick a tube that is flat, straight and low to the ground."
+   ],
+   "sources": [
+    "roberts_handbook",
+    "rhythm_box_to_rail",
+    "hk_rails_boxes"
+   ]
+  }
+ ],
+ "metrics": [
+  {
+   "id": "fore_aft_balance",
+   "name": "Fore-aft balance",
+   "definition": "Pelvis position along the feature axis minus the midpoint between the two ankles, divided by leg length. Negative = weight behind the feet.\n",
+   "unit": "fraction_of_leg_length",
+   "confidence": "high"
+  },
+  {
+   "id": "lateral_balance",
+   "name": "Lateral balance",
+   "definition": "Pelvis offset across the feature (y) from the feature centerline, relative to the midpoint of the feet. Large values = falling off the side.\n",
+   "unit": "fraction_of_leg_length",
+   "confidence": "medium"
+  },
+  {
+   "id": "knee_flexion",
+   "name": "Knee bend",
+   "definition": "Mean hip-knee-ankle angle of both legs (180 deg = straight leg).",
+   "unit": "degrees",
+   "confidence": "high"
+  },
+  {
+   "id": "torso_pitch",
+   "name": "Torso lean",
+   "definition": "Angle of the pelvis-to-neck vector from vertical, signed along the feature axis.",
+   "unit": "degrees",
+   "confidence": "high"
+  },
+  {
+   "id": "head_pitch",
+   "name": "Looking down",
+   "definition": "Downward angle of the head's forward direction. A proxy for gaze only: the model sees head orientation, not where the eyes look.\n",
+   "unit": "degrees",
+   "confidence": "low"
+  },
+  {
+   "id": "shoulder_alignment",
+   "name": "Shoulder alignment",
+   "definition": "Yaw angle between the shoulder line and the gear axis. Gear axis is estimated from the feet: the ankle-to-ankle line for a snowboard, the heel-to-toe direction for skis.\n",
+   "unit": "degrees",
+   "confidence": "medium"
+  },
+  {
+   "id": "approach_speed_change",
+   "name": "Speed check on approach",
+   "definition": "Percent change in pelvis speed along the feature over the last 1 s before takeoff. Strongly negative = speed check.\n",
+   "unit": "percent",
+   "confidence": "medium"
+  },
+  {
+   "id": "edge_angle",
+   "name": "Edge angle",
+   "definition": "Roll of the ski or board relative to the feature surface.",
+   "unit": "degrees",
+   "confidence": "not_measurable_yet"
+  }
+ ],
+ "sources": {
+  "roberts_handbook": {
+   "title": "Terrain Park Feature Handbook (Chuck Roberts and John Roberts, PSIA/AASI instructors)",
+   "url": null
+  },
+  "sa_first_5050": {
+   "title": "Your First 50-50 (Snowboard Addiction)",
+   "url": "https://snowboardaddiction.com/blogs/training-education/your-first-50-50"
+  },
+  "whitelines_5050": {
+   "title": "50-50 (Whitelines, Sam Turnbull)",
+   "url": "https://whitelines.com/snowboarding-advice/trick-tips/rails-jibbing/5050-chance-sam-turnbull.html"
+  },
+  "nzsia_box_5050": {
+   "title": "Box 50-50 teaching progression (NZSIA)",
+   "url": "https://learning.nzsia.org/?p=14823"
+  },
+  "rhythm_box_to_rail": {
+   "title": "Tips From The Team: Levelling Up From Boxes To Rails (Rhythm Japan)",
+   "url": "https://rhythmjapan.com/our-stories/tips-from-the-team-boxes-rails"
+  },
+  "hk_rails_boxes": {
+   "title": "Riding rails and boxes (Human Kinetics excerpt)",
+   "url": "https://canada.humankinetics.com/blogs/excerpt/riding-rails-and-boxes"
+  },
+  "nsaa_park_smart": {
+   "title": "Freestyle Terrain Safety / Park Smart (NSAA)",
+   "url": "https://nsaa.org/terrainparksafety/"
+  }
+ },
+ "tricks": [
+  {
+   "schema_version": 1,
+   "id": "fifty_fifty",
+   "name": "50-50",
+   "family": "slide",
+   "rotation_deg": 0,
+   "difficulty": 1,
+   "gear": [
+    "ski",
+    "snowboard"
+   ],
+   "features": [
+    "flat_box",
+    "tube"
+   ],
+   "prerequisites": [
+    "Ride a straight line on a flat base without turning",
+    "Stop under control on both sides",
+    "Small two-footed hops (ski) or ollies (snowboard), needed for gap-on entry"
+   ],
+   "next_tricks": [
+    "fifty_fifty_ollie_off",
+    "fifty_fifty_shuffle",
+    "boardslide",
+    "ski_slide_90"
+   ],
+   "phases": [
+    {
+     "id": "approach",
+     "goal": "Arrive straight, flat and at a steady speed."
+    },
+    {
+     "id": "takeoff",
+     "goal": "Get onto the feature centered and in line with it (ride-on or small pop)."
+    },
+    {
+     "id": "slide",
+     "goal": "Stay flat, centered and quiet until the end."
+    },
+    {
+     "id": "exit",
+     "goal": "Leave the end centered, absorb, land flat and ride away."
+    }
+   ],
+   "cues": [
+    {
+     "id": "commit",
+     "text": "Commit. Pick your line and keep a steady speed. No last-second speed checks.",
+     "phase": [
+      "approach"
+     ],
+     "scope": "both",
+     "feature": "all",
+     "metric": "approach_speed_change",
+     "sources": [
+      "rhythm_box_to_rail",
+      "hk_rails_boxes"
+     ]
+    },
+    {
+     "id": "straight_approach",
+     "text": "Ride straight at the feature. No turns in the last few metres.",
+     "phase": [
+      "approach"
+     ],
+     "scope": "both",
+     "feature": "all",
+     "metric": null,
+     "sources": [
+      "nzsia_box_5050",
+      "hk_rails_boxes"
+     ]
+    },
+    {
+     "id": "eyes_to_the_end",
+     "text": "Eyes on the end of the feature, never down at your feet.",
+     "phase": [
+      "approach",
+      "takeoff",
+      "slide"
+     ],
+     "scope": "both",
+     "feature": "all",
+     "metric": "head_pitch",
+     "sources": [
+      "hk_rails_boxes",
+      "whitelines_5050",
+      "rhythm_box_to_rail",
+      "nzsia_box_5050"
+     ]
+    },
+    {
+     "id": "flat_base",
+     "text": "Flat base. No edge pressure on the approach, takeoff or the feature.",
+     "phase": [
+      "approach",
+      "takeoff",
+      "slide",
+      "exit"
+     ],
+     "scope": "both",
+     "feature": "all",
+     "metric": "edge_angle",
+     "sources": [
+      "hk_rails_boxes",
+      "sa_first_5050",
+      "whitelines_5050",
+      "rhythm_box_to_rail"
+     ]
+    },
+    {
+     "id": "stay_centered",
+     "text": "Stay centered. Weight even over both feet.",
+     "phase": [
+      "takeoff",
+      "slide"
+     ],
+     "scope": "both",
+     "feature": "all",
+     "metric": "fore_aft_balance",
+     "sources": [
+      "whitelines_5050",
+      "nzsia_box_5050",
+      "rhythm_box_to_rail"
+     ]
+    },
+    {
+     "id": "dont_lean_back",
+     "text": "Don't lean back. Hips over your feet, not behind them.",
+     "phase": [
+      "takeoff",
+      "slide"
+     ],
+     "scope": "both",
+     "feature": "all",
+     "metric": "fore_aft_balance",
+     "sources": [
+      "rhythm_box_to_rail"
+     ]
+    },
+    {
+     "id": "bend_knees",
+     "text": "Soft ankles, knees bent, low and athletic.",
+     "phase": [
+      "approach",
+      "slide"
+     ],
+     "scope": "both",
+     "feature": "all",
+     "metric": "knee_flexion",
+     "sources": [
+      "sa_first_5050",
+      "nzsia_box_5050",
+      "rhythm_box_to_rail"
+     ]
+    },
+    {
+     "id": "shoulders_aligned_ski",
+     "text": "Shoulders square to your skis. If your shoulders twist, your skis follow.",
+     "phase": [
+      "takeoff",
+      "slide"
+     ],
+     "scope": "ski",
+     "feature": "all",
+     "metric": "shoulder_alignment",
+     "sources": [
+      "rhythm_box_to_rail"
+     ]
+    },
+    {
+     "id": "shoulders_aligned_board",
+     "text": "Shoulders lined up with your board. No opening up or counter-rotating.",
+     "phase": [
+      "takeoff",
+      "slide"
+     ],
+     "scope": "snowboard",
+     "feature": "all",
+     "metric": "shoulder_alignment",
+     "sources": [
+      "sa_first_5050",
+      "nzsia_box_5050"
+     ]
+    },
+    {
+     "id": "quiet_arms_ski",
+     "text": "Hands in front, arms relaxed. No big arm swings.",
+     "phase": [
+      "slide"
+     ],
+     "scope": "ski",
+     "feature": "all",
+     "metric": null,
+     "sources": [
+      "rhythm_box_to_rail"
+     ]
+    },
+    {
+     "id": "small_pop_board",
+     "text": "Small pop off the tail. Let the ramp do the work.",
+     "phase": [
+      "takeoff"
+     ],
+     "scope": "snowboard",
+     "feature": "all",
+     "metric": null,
+     "sources": [
+      "whitelines_5050"
+     ]
+    },
+    {
+     "id": "small_pop_ski",
+     "text": "Small, even two-footed pop. Land with both skis flat at once.",
+     "phase": [
+      "takeoff"
+     ],
+     "scope": "ski",
+     "feature": "all",
+     "metric": null,
+     "sources": [
+      "rhythm_box_to_rail"
+     ]
+    },
+    {
+     "id": "tube_quiet_balance",
+     "text": "On the tube, make tiny balance corrections with your lower body. Upper body stays still.",
+     "phase": [
+      "slide"
+     ],
+     "scope": "both",
+     "feature": "tube",
+     "metric": "lateral_balance",
+     "sources": [
+      "rhythm_box_to_rail",
+      "roberts_handbook"
+     ]
+    },
+    {
+     "id": "absorb_exit",
+     "text": "Unweight off the end, absorb with your knees, land flat and ride away.",
+     "phase": [
+      "exit"
+     ],
+     "scope": "both",
+     "feature": "all",
+     "metric": "knee_flexion",
+     "sources": [
+      "whitelines_5050",
+      "rhythm_box_to_rail",
+      "nzsia_box_5050"
+     ]
+    },
+    {
+     "id": "no_hook_on_landing",
+     "text": "Land flat. Don't grab an edge the moment you touch snow, or you'll hook.",
+     "phase": [
+      "exit"
+     ],
+     "scope": "ski",
+     "feature": "all",
+     "metric": null,
+     "sources": [
+      "rhythm_box_to_rail"
+     ]
+    }
+   ],
+   "common_mistakes": [
+    {
+     "mistake": "Sliding off the side",
+     "likely_cause": "Edge pressure, a crooked approach, or a last-second speed check",
+     "fix": "Straight approach, flat base, commit to your speed",
+     "cues": [
+      "straight_approach",
+      "flat_base",
+      "commit"
+     ]
+    },
+    {
+     "mistake": "Feet shoot out, land on your back",
+     "likely_cause": "Leaning back at takeoff",
+     "fix": "Hips over feet as you pop, knees bent",
+     "cues": [
+      "dont_lean_back",
+      "bend_knees"
+     ]
+    },
+    {
+     "mistake": "Slipping out on the heel edge (snowboard)",
+     "likely_cause": "Board not flat on the approach or takeoff",
+     "fix": "Re-practise flat-base straight runs and ride-on 50-50s",
+     "cues": [
+      "flat_base"
+     ]
+    },
+    {
+     "mistake": "Overshooting the feature or flying past a short box",
+     "likely_cause": "Too much speed or too big a pop",
+     "fix": "Watch other riders to judge speed; smaller pop",
+     "cues": [
+      "small_pop_board",
+      "small_pop_ski"
+     ]
+    },
+    {
+     "mistake": "Washing out on the exit",
+     "likely_cause": "Stiff legs or catching an edge on landing",
+     "fix": "Absorb with the knees and land flat",
+     "cues": [
+      "absorb_exit",
+      "no_hook_on_landing"
+     ]
+    }
+   ],
+   "switch_mode": {
+    "same_on_both": [
+     "Eyes on the end of the feature",
+     "Flat base, no edge pressure",
+     "Commit to a steady speed, no speed checks",
+     "Knees bent, absorb the exit"
+    ],
+    "what_changes": [
+     {
+      "topic": "Body direction",
+      "ski": "You face down the feature. Shoulders square to your skis.",
+      "snowboard": "You stand sideways. Shoulders lined up with the board."
+     },
+     {
+      "topic": "What \"leaning back\" means",
+      "ski": "Hips behind your boots, toward the tails.",
+      "snowboard": "Weight on your back foot, toward the tail. It is a sideways move in your body, so it feels different, but in the park it is the same mistake."
+     },
+     {
+      "topic": "Getting onto the feature",
+      "ski": "Even pop off both feet.",
+      "snowboard": "Ollie off the tail."
+     },
+     {
+      "topic": "Where balance corrections come from",
+      "ski": "Two independent legs; keep skis parallel and close.",
+      "snowboard": "One platform; small pressure shifts between toes and heels without tipping on edge."
+     }
+    ]
+   },
+   "safety": {
+    "park_smart": [
+     "start_small",
+     "make_a_plan",
+     "always_look",
+     "respect",
+     "take_it_easy"
+    ],
+    "notes": [
+     "Check the landing and the feature before your first hit.",
+     "If you bail, point your gear off the side and clear the landing fast."
+    ],
+    "sources": [
+     "nsaa_park_smart",
+     "hk_rails_boxes"
+    ]
+   },
+   "memo_example": {
+    "rider": "isabel",
+    "notes": [
+     "Don't slow down!!"
+    ]
+   }
+  }
+ ],
+ "motions": {
+  "fifty_fifty/ski/flat_box": {
+   "file": "motion/fifty_fifty__ski__flat_box.json",
+   "source": "stand_in"
+  },
+  "fifty_fifty/ski/tube": {
+   "file": "motion/fifty_fifty__ski__tube.json",
+   "source": "stand_in"
+  },
+  "fifty_fifty/snowboard/flat_box": {
+   "file": "motion/fifty_fifty__snowboard__flat_box.json",
+   "source": "stand_in"
+  },
+  "fifty_fifty/snowboard/tube": {
+   "file": "motion/fifty_fifty__snowboard__tube.json",
+   "source": "stand_in"
+  }
+ }
+}

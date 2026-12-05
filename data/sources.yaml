@@ -1,0 +1,9 @@
+schema_version: 1
+sources:
+  roberts_handbook: {title: "Terrain Park Feature Handbook (Chuck Roberts and John Roberts, PSIA/AASI instructors)", url: null}
+  sa_first_5050: {title: "Your First 50-50 (Snowboard Addiction)", url: "https://snowboardaddiction.com/blogs/training-education/your-first-50-50"}
+  whitelines_5050: {title: "50-50 (Whitelines, Sam Turnbull)", url: "https://whitelines.com/snowboarding-advice/trick-tips/rails-jibbing/5050-chance-sam-turnbull.html"}
+  nzsia_box_5050: {title: "Box 50-50 teaching progression (NZSIA)", url: "https://learning.nzsia.org/?p=14823"}
+  rhythm_box_to_rail: {title: "Tips From The Team: Levelling Up From Boxes To Rails (Rhythm Japan)", url: "https://rhythmjapan.com/our-stories/tips-from-the-team-boxes-rails"}
+  hk_rails_boxes: {title: "Riding rails and boxes (Human Kinetics excerpt)", url: "https://canada.humankinetics.com/blogs/excerpt/riding-rails-and-boxes"}
+  nsaa_park_smart: {title: "Freestyle Terrain Safety / Park Smart (NSAA)", url: "https://nsaa.org/terrainparksafety/"}

@@ -1,0 +1,199 @@
+# 50-50: slide straight along the feature, ski tips or board nose pointing the
+# same way as the feature. No rotation. The foundation for every jib trick.
+schema_version: 1
+
+id: fifty_fifty
+name: 50-50
+family: slide
+rotation_deg: 0
+difficulty: 1
+gear: [ski, snowboard]
+features: [flat_box, tube]
+prerequisites:
+  - Ride a straight line on a flat base without turning
+  - Stop under control on both sides
+  - Small two-footed hops (ski) or ollies (snowboard), needed for gap-on entry
+next_tricks: [fifty_fifty_ollie_off, fifty_fifty_shuffle, boardslide, ski_slide_90]
+
+phases:
+  - id: approach
+    goal: Arrive straight, flat and at a steady speed.
+  - id: takeoff
+    goal: Get onto the feature centered and in line with it (ride-on or small pop).
+  - id: slide
+    goal: Stay flat, centered and quiet until the end.
+  - id: exit
+    goal: Leave the end centered, absorb, land flat and ride away.
+
+cues:
+  # scope: both | ski | snowboard. feature: all | flat_box | tube
+  - id: commit
+    text: Commit. Pick your line and keep a steady speed. No last-second speed checks.
+    phase: approach
+    scope: both
+    feature: all
+    metric: approach_speed_change
+    sources: [rhythm_box_to_rail, hk_rails_boxes]
+
+  - id: straight_approach
+    text: Ride straight at the feature. No turns in the last few metres.
+    phase: approach
+    scope: both
+    feature: all
+    sources: [nzsia_box_5050, hk_rails_boxes]
+
+  - id: eyes_to_the_end
+    text: Eyes on the end of the feature, never down at your feet.
+    phase: [approach, takeoff, slide]
+    scope: both
+    feature: all
+    metric: head_pitch
+    sources: [hk_rails_boxes, whitelines_5050, rhythm_box_to_rail, nzsia_box_5050]
+
+  - id: flat_base
+    text: Flat base. No edge pressure on the approach, takeoff or the feature.
+    phase: [approach, takeoff, slide, exit]
+    scope: both
+    feature: all
+    metric: edge_angle
+    sources: [hk_rails_boxes, sa_first_5050, whitelines_5050, rhythm_box_to_rail]
+
+  - id: stay_centered
+    text: Stay centered. Weight even over both feet.
+    phase: [takeoff, slide]
+    scope: both
+    feature: all
+    metric: fore_aft_balance
+    sources: [whitelines_5050, nzsia_box_5050, rhythm_box_to_rail]
+
+  - id: dont_lean_back
+    text: Don't lean back. Hips over your feet, not behind them.
+    phase: [takeoff, slide]
+    scope: both
+    feature: all
+    metric: fore_aft_balance
+    sources: [rhythm_box_to_rail]
+
+  - id: bend_knees
+    text: Soft ankles, knees bent, low and athletic.
+    phase: [approach, slide]
+    scope: both
+    feature: all
+    metric: knee_flexion
+    sources: [sa_first_5050, nzsia_box_5050, rhythm_box_to_rail]
+
+  - id: shoulders_aligned_ski
+    text: Shoulders square to your skis. If your shoulders twist, your skis follow.
+    phase: [takeoff, slide]
+    scope: ski
+    feature: all
+    metric: shoulder_alignment
+    sources: [rhythm_box_to_rail]
+
+  - id: shoulders_aligned_board
+    text: Shoulders lined up with your board. No opening up or counter-rotating.
+    phase: [takeoff, slide]
+    scope: snowboard
+    feature: all
+    metric: shoulder_alignment
+    sources: [sa_first_5050, nzsia_box_5050]
+
+  - id: quiet_arms_ski
+    text: Hands in front, arms relaxed. No big arm swings.
+    phase: slide
+    scope: ski
+    feature: all
+    sources: [rhythm_box_to_rail]
+
+  - id: small_pop_board
+    text: Small pop off the tail. Let the ramp do the work.
+    phase: takeoff
+    scope: snowboard
+    feature: all
+    sources: [whitelines_5050]
+
+  - id: small_pop_ski
+    text: Small, even two-footed pop. Land with both skis flat at once.
+    phase: takeoff
+    scope: ski
+    feature: all
+    sources: [rhythm_box_to_rail]
+
+  - id: tube_quiet_balance
+    text: On the tube, make tiny balance corrections with your lower body. Upper body stays still.
+    phase: slide
+    scope: both
+    feature: tube
+    metric: lateral_balance
+    sources: [rhythm_box_to_rail, roberts_handbook]
+
+  - id: absorb_exit
+    text: Unweight off the end, absorb with your knees, land flat and ride away.
+    phase: exit
+    scope: both
+    feature: all
+    metric: knee_flexion
+    sources: [whitelines_5050, rhythm_box_to_rail, nzsia_box_5050]
+
+  - id: no_hook_on_landing
+    text: Land flat. Don't grab an edge the moment you touch snow, or you'll hook.
+    phase: exit
+    scope: ski
+    feature: all
+    sources: [rhythm_box_to_rail]
+
+common_mistakes:
+  - mistake: Sliding off the side
+    likely_cause: Edge pressure, a crooked approach, or a last-second speed check
+    fix: Straight approach, flat base, commit to your speed
+    cues: [straight_approach, flat_base, commit]
+  - mistake: Feet shoot out, land on your back
+    likely_cause: Leaning back at takeoff
+    fix: Hips over feet as you pop, knees bent
+    cues: [dont_lean_back, bend_knees]
+  - mistake: Slipping out on the heel edge (snowboard)
+    likely_cause: Board not flat on the approach or takeoff
+    fix: Re-practise flat-base straight runs and ride-on 50-50s
+    cues: [flat_base]
+  - mistake: Overshooting the feature or flying past a short box
+    likely_cause: Too much speed or too big a pop
+    fix: Watch other riders to judge speed; smaller pop
+    cues: [small_pop_board, small_pop_ski]
+  - mistake: Washing out on the exit
+    likely_cause: Stiff legs or catching an edge on landing
+    fix: Absorb with the knees and land flat
+    cues: [absorb_exit, no_hook_on_landing]
+
+# The part of the site for switching gear mid-day: what transfers and what flips.
+switch_mode:
+  same_on_both:
+    - Eyes on the end of the feature
+    - Flat base, no edge pressure
+    - Commit to a steady speed, no speed checks
+    - Knees bent, absorb the exit
+  what_changes:
+    - topic: Body direction
+      ski: You face down the feature. Shoulders square to your skis.
+      snowboard: You stand sideways. Shoulders lined up with the board.
+    - topic: What "leaning back" means
+      ski: Hips behind your boots, toward the tails.
+      snowboard: Weight on your back foot, toward the tail. It is a sideways move in your body, so it feels different, but in the park it is the same mistake.
+    - topic: Getting onto the feature
+      ski: Even pop off both feet.
+      snowboard: Ollie off the tail.
+    - topic: Where balance corrections come from
+      ski: Two independent legs; keep skis parallel and close.
+      snowboard: One platform; small pressure shifts between toes and heels without tipping on edge.
+
+safety:
+  park_smart: [start_small, make_a_plan, always_look, respect, take_it_easy]
+  notes:
+    - Check the landing and the feature before your first hit.
+    - If you bail, point your gear off the side and clear the landing fast.
+  sources: [nsaa_park_smart, hk_rails_boxes]
+
+# Personal memo: written by the rider, shown next to the animation.
+memo_example:
+  rider: isabel
+  notes:
+    - Don't slow down!!

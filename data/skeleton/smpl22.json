@@ -1,0 +1,29 @@
+{
+  "name": "smpl22",
+  "note": "SMPL body joint names and hierarchy (no hands), so motion recovered by SMPL-based models maps 1:1. Offsets are approximate, in metres, rest pose is a T-pose facing +Z with +Y up (so +X is the body's left).",
+  "rest_root_height": 0.97,
+  "joints": [
+    {"name": "pelvis",         "parent": null,             "offset": [0.0, 0.0, 0.0]},
+    {"name": "left_hip",       "parent": "pelvis",         "offset": [0.075, -0.09, 0.0]},
+    {"name": "right_hip",      "parent": "pelvis",         "offset": [-0.075, -0.09, 0.0]},
+    {"name": "spine1",         "parent": "pelvis",         "offset": [0.0, 0.11, -0.01]},
+    {"name": "left_knee",      "parent": "left_hip",       "offset": [0.0, -0.40, 0.0]},
+    {"name": "right_knee",     "parent": "right_hip",      "offset": [0.0, -0.40, 0.0]},
+    {"name": "spine2",         "parent": "spine1",         "offset": [0.0, 0.13, 0.0]},
+    {"name": "left_ankle",     "parent": "left_knee",      "offset": [0.0, -0.42, -0.03]},
+    {"name": "right_ankle",    "parent": "right_knee",     "offset": [0.0, -0.42, -0.03]},
+    {"name": "spine3",         "parent": "spine2",         "offset": [0.0, 0.05, 0.02]},
+    {"name": "left_foot",      "parent": "left_ankle",     "offset": [0.0, -0.06, 0.13]},
+    {"name": "right_foot",     "parent": "right_ankle",    "offset": [0.0, -0.06, 0.13]},
+    {"name": "neck",           "parent": "spine3",         "offset": [0.0, 0.21, -0.03]},
+    {"name": "left_collar",    "parent": "spine3",         "offset": [0.075, 0.12, -0.02]},
+    {"name": "right_collar",   "parent": "spine3",         "offset": [-0.075, 0.12, -0.02]},
+    {"name": "head",           "parent": "neck",           "offset": [0.0, 0.09, 0.04]},
+    {"name": "left_shoulder",  "parent": "left_collar",    "offset": [0.11, 0.03, -0.01]},
+    {"name": "right_shoulder", "parent": "right_collar",   "offset": [-0.11, 0.03, -0.01]},
+    {"name": "left_elbow",     "parent": "left_shoulder",  "offset": [0.26, 0.0, 0.0]},
+    {"name": "right_elbow",    "parent": "right_shoulder", "offset": [-0.26, 0.0, 0.0]},
+    {"name": "left_wrist",     "parent": "left_elbow",     "offset": [0.25, 0.0, 0.0]},
+    {"name": "right_wrist",    "parent": "right_elbow",    "offset": [-0.25, 0.0, 0.0]}
+  ]
+}
