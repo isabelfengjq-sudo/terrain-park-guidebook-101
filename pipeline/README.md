@@ -34,6 +34,21 @@ python -m tp101 recover pipeline/out/<id>.npz data/clips/<id>.yaml
 python -m tp101 export
 ```
 
+### From a locked-down network
+
+Some machines (cloud sandboxes, some company networks) can reach Modal's HTTPS endpoints
+but not its gRPC API, which `modal run` needs. For those, the app serves a small web
+endpoint. The "GPU job" workflow deploys it on every push that changes the job, using the
+repository secrets `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, and prints its URL. Then:
+
+```bash
+export TP101_GVHMR_URL=https://<workspace>--tp101-gvhmr-web.modal.run
+python pipeline/gvhmr_remote.py --video ~/clips/clip.mov --clip data/clips/<id>.yaml
+```
+
+Requests are signed with a key derived from the Modal token secret, so only the account
+owner can submit jobs.
+
 ## Credits and licences
 
 GVHMR: Shen et al., *World-Grounded Human Motion Recovery via Gravity-View Coordinates*,

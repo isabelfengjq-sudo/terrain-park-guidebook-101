@@ -13,6 +13,9 @@ web/dist/
 *.mp4
 *.mov
 *.webm
+*.MP4
+*.MOV
+*.m4v
 frames/
 
 .DS_Store

@@ -53,7 +53,7 @@ class ClipSource(Strict):
     credit: str  # shown on the site, e.g. "Rider: Jane Doe · Video: The Bag o' Tricks"
     creator: str
     rider: str | None = None
-    url: str
+    url: str | None = None  # None for a friend's clip that isn't online
     terms: str  # e.g. "Motion data used with the creator's permission (2026-12-08)"
 
 
@@ -86,6 +86,7 @@ class Clip(Strict):
     feature: str
     stance: Literal["regular", "goofy"] | None = None  # snowboard only
     camera: Literal["static", "moving"]
+    crop: str | None = None  # ffmpeg crop "w:h:x:y", e.g. to drop the black bars of a phone edit
     source: ClipSource
     segment: Segment
     events: Events
