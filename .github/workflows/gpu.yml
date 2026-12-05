@@ -1,7 +1,8 @@
 name: GPU job
 
 # Deploys pipeline/gvhmr_modal.py to Modal, so clips can be submitted over HTTPS with
-# pipeline/gvhmr_remote.py. Needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET.
+# pipeline/gvhmr_remote.py. Needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET:
+# just the ak-... and as-... values from `modal token set`, without --profile.
 
 on:
   push:
