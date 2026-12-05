@@ -18,7 +18,9 @@ not committed: the repository keeps the converted motion and its credits, never 
 GVHMR needs the SMPL-X body model, which is licence-gated. The job downloads it with the
 login in a Modal secret named `smplx` (SMPLX_USER and SMPLX_PW, an account at
 https://smpl-x.is.tue.mpg.de). Model weights are cached in a Modal volume after the first
-run. GVHMR (Shen et al., SIGGRAPH Asia 2024) is licensed for non-commercial use only.
+run. Modal runs GPU functions only once the account has a payment method; a few takes use
+well under a dollar of the free monthly credit. GVHMR (Shen et al., SIGGRAPH Asia 2024) is
+licensed for non-commercial use only.
 """
 
 from __future__ import annotations
