@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Web
+node_modules/
+web/dist/
+
+# Never commit source video or frames: only extracted motion data is kept.
+*.mp4
+*.mov
+*.webm
+frames/
+
+.DS_Store
