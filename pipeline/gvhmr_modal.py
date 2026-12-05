@@ -62,8 +62,9 @@ def _np(x):
     return np.asarray(x, dtype=np.float32)
 
 
+# At most two GPUs at once, so a burst of submissions can't run up the bill.
 @app.function(image=image, gpu=GPU, volumes={"/cache": cache}, timeout=30 * 60,
-              secrets=[modal.Secret.from_name("smplx")])
+              secrets=[modal.Secret.from_name("smplx")], max_containers=2)
 def recover(video: bytes, suffix: str, start: float, end: float, static_camera: bool,
             crop: str | None = None) -> bytes:
     import io
