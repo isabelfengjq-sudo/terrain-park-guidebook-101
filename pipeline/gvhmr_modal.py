@@ -42,11 +42,12 @@ image = (
     .pip_install("setuptools<81", "wheel", "numpy")
     .run_commands("pip install --no-build-isolation chumpy==0.70")
     .pip_install(GVHMR)
-    .env({"HF_HOME": "/cache/hf", "XDG_CACHE_HOME": "/cache/xdg", "TORCH_HOME": "/cache/torch",
+    .env({"HF_HOME": "/vol/hf", "XDG_CACHE_HOME": "/vol/xdg", "TORCH_HOME": "/vol/torch",
           # checkpoints and the body model live in the volume, so later runs skip the downloads
-          "GVHMR_CHECKPOINTS": "/cache/gvhmr/checkpoints",
-          "GVHMR_BODY_MODELS": "/cache/gvhmr/body_models"})
+          "GVHMR_CHECKPOINTS": "/vol/gvhmr/checkpoints",
+          "GVHMR_BODY_MODELS": "/vol/gvhmr/body_models"})
 )
+# Mounted at /vol: the image already has a /cache folder, and Modal only mounts on empty paths.
 cache = modal.Volume.from_name("tp101-gvhmr-cache", create_if_missing=True)
 logs = modal.Dict.from_name("tp101-gvhmr-logs", create_if_missing=True)  # call id -> log tail
 web_image = modal.Image.debian_slim(python_version="3.11").pip_install("fastapi[standard]")
@@ -68,7 +69,7 @@ def _np(x):
 
 
 # At most two GPUs at once, so a burst of submissions can't run up the bill.
-@app.function(image=image, gpu=GPU, volumes={"/cache": cache}, timeout=30 * 60,
+@app.function(image=image, gpu=GPU, volumes={"/vol": cache}, timeout=30 * 60,
               secrets=[modal.Secret.from_name("smplx")], max_containers=2)
 def recover(video: bytes, suffix: str, start: float, end: float, static_camera: bool,
             crop: str | None = None) -> bytes:
