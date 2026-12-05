@@ -1,0 +1,299 @@
+/* Photo pages (gear, feature): one graded photograph, two cut-outs to pick
+   from, and a thin layer of film (grain, a warm leak, vignette, date). */
+.photo-shell { background: #0d0f13; min-height: 100vh; min-height: 100svh; }
+.photo {
+  --pick-w: min(41vw, 74vh);
+  --paper: #fbf6ec;
+  --tape: #c21f2b;
+  --stamp: #ff8a1c;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 540px;
+  /* clip, not hidden: focusing a pick must never scroll the scene. */
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  color: var(--paper);
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+}
+
+/* ---------- the photograph ---------- */
+.photo-world { position: absolute; inset: 0; }
+.plate-wrap { position: absolute; inset: 0; overflow: hidden; }
+.plate-blur,
+.plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plate-blur { background-size: cover; background-position: 50% 32%; filter: blur(18px); transform: scale(1.08); }
+.plate {
+  object-fit: cover;
+  object-position: 50% 32%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  transform-origin: 50% 46%;
+}
+.photo.loaded .plate { opacity: 1; animation: drift 48s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.035) translateY(-0.4%); } }
+
+/* ---------- the two picks ---------- */
+.pick {
+  position: absolute;
+  bottom: -2%;
+  width: var(--pick-w);
+  aspect-ratio: var(--ratio);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+.pick-left { left: -2vw; }
+.pick-right { right: -2vw; }
+.pick:focus-visible { outline: none; }
+.pick img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  transition: filter 0.35s ease, opacity 0.35s ease, transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.pick-glow { opacity: 0; }
+.pick.on .pick-glow {
+  opacity: 1;
+  filter: brightness(1.07) saturate(1.12) drop-shadow(0 0 2px rgba(255, 248, 230, 0.95)) drop-shadow(0 0 16px rgba(255, 196, 110, 0.75));
+}
+.pick.off img { filter: saturate(0.6) brightness(0.9); }
+
+/* Label-maker tape stuck to the photo, with the action under it. */
+.pick-label {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.pick-left .pick-label { left: 54%; }
+.pick-right .pick-label { left: 46%; }
+.tape {
+  position: relative;
+  font-weight: 600;
+  font-size: clamp(13px, calc(var(--pick-w) * 0.034), 20px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--tape);
+  padding: 0.32em 0.75em 0.28em 0.97em;
+  /* raised letters pressed into plastic tape */
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 -1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 -2px 0 rgba(0, 0, 0, 0.18) inset, 0 3px 8px rgba(0, 0, 0, 0.3);
+  clip-path: polygon(0 0, 100% 0, 98% 50%, 100% 100%, 0 100%, 2% 50%);
+  transform: rotate(-2deg);
+  transition: background 0.25s, transform 0.25s;
+}
+.pick-right .tape { transform: rotate(1.5deg); background: #141518; }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(13px, calc(var(--pick-w) * 0.032), 18px);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+  background: rgba(14, 16, 22, 0.52);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+  transition: background 0.25s, color 0.25s, transform 0.25s;
+}
+.cta svg { transition: transform 0.25s; }
+.pick.on .cta { background: #fff; color: #14161c; transform: translateY(-2px); }
+.pick.on .cta svg { transform: translateX(3px); }
+.pick.on .tape { transform: rotate(-2deg) translateY(-2px); }
+.pick-right.on .tape { transform: rotate(1.5deg) translateY(-2px); }
+.pick:focus-visible .cta { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ---------- title and top bar ---------- */
+.photo-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(12px, 2vh, 20px) clamp(14px, 2.4vw, 30px);
+}
+.photo-brand {
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(18px, 1.8vw, 24px);
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(10, 30, 60, 0.35);
+}
+.photo-link {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 13px 5px;
+  border-radius: 999px;
+  background: rgba(14, 16, 22, 0.28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset;
+  transition: background 0.2s, color 0.2s;
+}
+.photo-link:hover { background: #fff; color: #14161c; }
+button.photo-brand,
+button.photo-link { border: 0; cursor: pointer; font-family: inherit; }
+button.photo-brand { background: none; padding: 0; }
+
+.photo-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: clamp(52px, 8.5vh, 92px);
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 12px;
+}
+.photo-title h1 {
+  margin: 0;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(46px, 7.4vw, 118px);
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(10, 25, 50, 0.18), 0 6px 30px rgba(10, 30, 70, 0.3);
+}
+.photo-title p {
+  display: inline-block;
+  margin: clamp(10px, 1.6vh, 16px) 0 0;
+  font-weight: 600;
+  font-size: clamp(12px, 1.15vw, 17px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 0.4em 1.1em 0.35em 1.3em;
+  border-radius: 999px;
+  background: rgba(14, 16, 22, 0.34);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* ---------- film ---------- */
+.film, .film > div { position: absolute; inset: 0; pointer-events: none; }
+.film { z-index: 6; overflow: hidden; }
+.film-wash { background: linear-gradient(180deg, rgba(255, 226, 190, 0.06), rgba(255, 240, 220, 0.04) 60%, rgba(90, 60, 110, 0.08)); mix-blend-mode: soft-light; }
+.film-leak {
+  background:
+    radial-gradient(ellipse 34% 46% at 102% 6%, rgba(255, 118, 40, 0.42), transparent 70%),
+    radial-gradient(ellipse 16% 30% at 100% 22%, rgba(255, 70, 50, 0.22), transparent 70%);
+  mix-blend-mode: screen;
+  animation: leak 11s ease-in-out infinite alternate;
+}
+@keyframes leak { from { opacity: 0.55; } to { opacity: 0.95; } }
+.film-grain {
+  inset: -60% !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  animation: grain 0.8s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-4%, 3%); }
+  40% { transform: translate(3%, -4%); }
+  60% { transform: translate(-2%, -2%); }
+  80% { transform: translate(4%, 2%); }
+  100% { transform: translate(0, 0); }
+}
+.film-vignette { background: radial-gradient(ellipse 80% 75% at 50% 46%, transparent 55%, rgba(12, 10, 16, 0.42) 100%); }
+
+.date-stamp {
+  position: absolute;
+  right: clamp(12px, 2.2vw, 30px);
+  bottom: clamp(10px, 2vh, 22px);
+  z-index: 7;
+  font-family: "DS-Digital", "Courier New", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: clamp(13px, 1.5vw, 20px);
+  letter-spacing: 0.14em;
+  color: var(--stamp);
+  text-shadow: 0 0 6px rgba(255, 120, 20, 0.85), 0 0 1px #ffb35c;
+  transform: skewX(-8deg);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* ---------- leaving: the aperture closes on the chosen pick ---------- */
+.photo.leaving { animation: iris 0.9s cubic-bezier(0.55, 0, 0.45, 1) forwards; }
+@keyframes iris {
+  from { clip-path: circle(140% at var(--ix) var(--iy)); }
+  to { clip-path: circle(0% at var(--ix) var(--iy)); }
+}
+
+/* ---------- phones and tall screens ---------- */
+/* Portrait: bigger picks that run off the screen edges; the labels name them. */
+@media (max-aspect-ratio: 4/5) {
+  .photo { --pick-w: 88vw; }
+  .pick-left { left: -30vw; }
+  .pick-right { right: -30vw; }
+  .pick-left .pick-label { left: 66%; }
+  .pick-right .pick-label { left: 34%; }
+  /* lift the labels clear of the date stamp on the bottom edge */
+  .pick-label { bottom: calc(12% + 22px); }
+  .date-stamp { bottom: 7px; }
+  .photo-title p { letter-spacing: 0.12em; padding: 0.4em 0.9em 0.35em 1em; }
+  .cta { font-size: clamp(12px, 3.4vw, 15px); }
+  .tape { font-size: clamp(12px, 3.4vw, 16px); }
+  .plate, .plate-blur { object-position: 50% 30%; background-position: 50% 30%; }
+}
+/* The park's cut-outs carry a wide fade of snow around a small feature, so
+   on a phone they get more room to read at a glance. */
+@media (max-aspect-ratio: 4/5) and (max-width: 599px) {
+  .photo-park { --pick-w: 94vw; }
+  .photo-park .pick-left { left: -35vw; }
+  .photo-park .pick-right { right: -35vw; }
+  .photo-park .pick-left .pick-label { left: 64%; }
+  .photo-park .pick-right .pick-label { left: 34%; }
+}
+@media (max-aspect-ratio: 4/5) and (min-width: 600px) {
+  .photo { --pick-w: 62vw; }
+  .pick-left { left: -12vw; }
+  .pick-right { right: -12vw; }
+  .pick-left .pick-label { left: 58%; }
+  .pick-right .pick-label { left: 42%; }
+}
+@media (max-width: 520px) {
+  .photo-link { font-size: 12px; padding: 5px 10px 4px; }
+}
+.photo.still .plate, .photo.still .film-grain, .photo.still .film-leak { animation: none; }

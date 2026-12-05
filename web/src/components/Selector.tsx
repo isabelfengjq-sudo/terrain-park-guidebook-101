@@ -1,3 +1,4 @@
+import { RiderStep } from "../rider/RiderStep";
 import type { Content, Gear } from "../types";
 
 const GEAR_LABEL: Record<Gear, string> = { ski: "Skis", snowboard: "Snowboard" };
@@ -37,9 +38,13 @@ function FeatureIcon({ id }: { id: string }) {
 export function Selector(props: {
   content: Content;
   gear: Gear;
+  rider: string;
   feature: string;
   trick: string;
   onChangeGear: () => void;
+  onRider: (id: string) => void;
+  onChangeRider: () => void;
+  onChangeFeature: () => void;
   onFeature: (f: string) => void;
   onTrick: (t: string) => void;
 }) {
@@ -55,7 +60,11 @@ export function Selector(props: {
         </button>
       </div>
       <div className="step">
-        <span className="step-label">2 · Feature</span>
+        <span className="step-label">2 · Rider</span>
+        <RiderStep gear={gear} rider={props.rider} onRider={props.onRider} onPosters={props.onChangeRider} />
+      </div>
+      <div className="step">
+        <span className="step-label">3 · Feature</span>
         <div className="feature-cards">
           {content.features.map((f) => (
             <button
@@ -67,10 +76,13 @@ export function Selector(props: {
               <span>{f.name}</span>
             </button>
           ))}
+          <button type="button" className="park-view" onClick={props.onChangeFeature} title="Back to the park">
+            Park view
+          </button>
         </div>
       </div>
       <div className="step">
-        <span className="step-label">3 · Trick</span>
+        <span className="step-label">4 · Trick</span>
         <div className="segmented">
           {content.tricks.map((t) => (
             <button key={t.id} className={trick === t.id ? "active" : ""} onClick={() => props.onTrick(t.id)}>
