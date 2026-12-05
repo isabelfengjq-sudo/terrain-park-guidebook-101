@@ -2,6 +2,8 @@
 
 A pocket guidebook for terrain park tricks, built for riders who switch between skis and a snowboard.
 
+![Terrain Park 101: a snowboarder in a 50-50 on a flat box, with cues by phase and a personal memo](docs/screenshot.png)
+
 Pick your gear, the feature and the trick. Watch a 3D reference motion you can rotate to any angle, read the key cues for each phase (approach, takeoff, slide, exit) and check your own memo before you drop in. After the run, upload a clip a friend filmed and see where your form differed from the reference.
 
 **First scope:** the 50-50 on a flat box and a tube, on skis and on a snowboard.
@@ -18,7 +20,17 @@ Pick your gear, the feature and the trick. Watch a 3D reference motion you can r
 
 ## Status
 
-Work in progress. Phase 1 (the trick guide site with stand-in motion) is under way.
+Work in progress. Phase 1, the trick guide site with hand-posed stand-in motion, is built. Phase 2 replaces the stand-in with motion recovered from credited rider clips.
+
+## The site
+
+Pick gear, feature and trick, then watch the 3D reference motion. Drag to orbit or use the side, 45°, back and front views; play at 0.25× to 1×; jump to a phase and its cues light up. The memo keeps your own notes per trick and gear on your device, and switch mode lines up what carries over between skis and a snowboard.
+
+```bash
+cd web && npm install && npm run dev
+```
+
+The site is built with React, TypeScript and three.js, and deploys to GitHub Pages from `main`.
 
 ## Repository layout
 
@@ -26,6 +38,7 @@ Work in progress. Phase 1 (the trick guide site with stand-in motion) is under w
 data/        features, tricks, pose metrics and sources (YAML), plus the skeleton spec
 tp101/       Python package: schema checks, motion format, stand-in motion, pose metrics
 tests/       pytest suite
+web/         the website (React, TypeScript, three.js)
 web/public/  generated files the website reads (content, skeleton, motion clips)
 ```
 

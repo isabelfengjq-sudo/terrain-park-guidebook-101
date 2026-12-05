@@ -16,3 +16,4 @@ web/dist/
 frames/
 
 .DS_Store
+*.tsbuildinfo

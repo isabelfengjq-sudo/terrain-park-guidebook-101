@@ -1,0 +1,98 @@
+// Mirrors tp101/schema.py. The Python side validates; the site trusts content.json.
+
+export type Gear = "ski" | "snowboard";
+export type PhaseId = "approach" | "takeoff" | "slide" | "exit";
+export const PHASES: PhaseId[] = ["approach", "takeoff", "slide", "exit"];
+
+export interface Feature {
+  id: string;
+  name: string;
+  family: string;
+  profile: string;
+  cross_section: string;
+  diameter_in: number[] | null;
+  surface: string;
+  entry: string[];
+  typical_difficulty: number;
+  why_it_matters: string;
+  rider_checks: string[];
+  sources: string[];
+}
+
+export interface Metric {
+  id: string;
+  name: string;
+  definition: string;
+  unit: string;
+  confidence: "high" | "medium" | "low" | "not_measurable_yet";
+}
+
+export interface Source {
+  title: string;
+  url: string | null;
+}
+
+export interface Cue {
+  id: string;
+  text: string;
+  phase: PhaseId[];
+  scope: "both" | Gear;
+  feature: string;
+  metric: string | null;
+  sources: string[];
+}
+
+export interface Trick {
+  id: string;
+  name: string;
+  family: string;
+  rotation_deg: number;
+  difficulty: number;
+  gear: Gear[];
+  features: string[];
+  prerequisites: string[];
+  next_tricks: string[];
+  phases: { id: PhaseId; goal: string }[];
+  cues: Cue[];
+  common_mistakes: { mistake: string; likely_cause: string; fix: string; cues: string[] }[];
+  switch_mode: {
+    same_on_both: string[];
+    what_changes: { topic: string; ski: string; snowboard: string }[];
+  };
+  safety: { park_smart: string[]; notes: string[]; sources: string[] };
+  memo_example: { rider: string; notes: string[] } | null;
+}
+
+export interface Content {
+  features: Feature[];
+  metrics: Metric[];
+  sources: Record<string, Source>;
+  tricks: Trick[];
+  motions: Record<string, { file: string; source: string }>;
+}
+
+export interface SkeletonSpec {
+  name: string;
+  rest_root_height: number;
+  joints: { name: string; parent: string | null; offset: [number, number, number] }[];
+}
+
+export interface MotionFile {
+  format: string;
+  fps: number;
+  joints: string[];
+  phases: { id: PhaseId; start: number; end: number }[];
+  meta: {
+    trick: string;
+    gear: Gear;
+    feature: string;
+    stance: string | null;
+    source: { kind: string; note: string };
+    feature_geometry: { top: number; ramp_start: number; ramp_end: number; length: number };
+  };
+  root_pos: [number, number, number][];
+  quats: number[][];
+}
+
+export const cueApplies = (c: Cue, gear: Gear, feature: string) =>
+  (c.scope === "both" || c.scope === gear) && (c.feature === "all" || c.feature === feature);
