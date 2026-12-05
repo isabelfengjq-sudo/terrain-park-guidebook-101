@@ -34,7 +34,9 @@ def main() -> int:
     a = ap.parse_args()
     if not a.url:
         sys.exit("set TP101_GVHMR_URL or pass --url")
-    key = hmac.new(os.environ["MODAL_TOKEN_SECRET"].encode(), KEY_CONTEXT, hashlib.sha256)
+    # Only the as-... value: tolerate a pasted `--profile=...` after it.
+    secret = os.environ["MODAL_TOKEN_SECRET"].split()[0]
+    key = hmac.new(secret.encode(), KEY_CONTEXT, hashlib.sha256)
     auth = {"Authorization": f"Bearer {key.hexdigest()}"}
 
     c = yaml.safe_load(Path(a.clip).read_text(encoding="utf-8"))

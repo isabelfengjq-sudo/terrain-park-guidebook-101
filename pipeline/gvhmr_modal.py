@@ -37,6 +37,9 @@ app = modal.App("tp101-gvhmr")
 image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("ffmpeg", "libgl1", "libglib2.0-0", "git")
+    # chumpy's setup.py imports pip, which pip's isolated build environment doesn't have
+    .pip_install("setuptools<81", "wheel", "numpy")
+    .run_commands("pip install --no-build-isolation chumpy==0.70")
     .pip_install(GVHMR)
     .env({"HF_HOME": "/cache/hf", "XDG_CACHE_HOME": "/cache/xdg", "TORCH_HOME": "/cache/torch",
           # checkpoints and the body model live in the volume, so later runs skip the downloads
