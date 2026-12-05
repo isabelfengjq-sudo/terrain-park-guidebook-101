@@ -2,9 +2,9 @@
 
 A pocket guidebook for terrain park tricks, built for riders who switch between skis and a snowboard.
 
-![Terrain Park 101: a snowboarder in a 50-50 on a flat box, with cues by phase and a personal memo](docs/screenshot.png)
+![Terrain Park 101: a lodge entrance with skis on the left of a wooden rack and snowboards on the right, under the title "Pick your gear"](docs/lodge.png)
 
-Pick your gear, the feature and the trick. Watch a 3D reference motion you can rotate to any angle, read the key cues for each phase (approach, takeoff, slide, exit) and check your own memo before you drop in. After the run, upload a clip a friend filmed and see where your form differed from the reference.
+Pick your gear off the rack, then the feature and the trick. Watch a 3D reference motion you can rotate to any angle, read the key cues for each phase (approach, takeoff, slide, exit) and check your own memo before you drop in. After the run, upload a clip a friend filmed and see where your form differed from the reference.
 
 **First scope:** the 50-50 on a flat box and a tube, on skis and on a snowboard.
 
@@ -24,7 +24,11 @@ Work in progress. Phase 1, the trick guide site with hand-posed stand-in motion,
 
 ## The site
 
-Pick gear, feature and trick, then watch the 3D reference motion. Drag to orbit or use the side, 45°, back and front views; play at 0.25× to 1×; jump to a phase and its cues light up. The memo keeps your own notes per trick and gear on your device, and switch mode lines up what carries over between skis and a snowboard.
+The site opens at a lodge entrance: skis hang on the left of the rack and snowboards on the right, and picking one takes you into the guide for that gear. "Change" next to the gear, or the logo, walks you back to the rack, and the browser's back button does the same.
+
+![The trick guide: a snowboarder in a 50-50 on a flat box, with cues by phase and a personal memo](docs/screenshot.png)
+
+Choose the feature and trick, then watch the 3D reference motion. Drag to orbit or use the side, 45°, back and front views; play at 0.25× to 1×; jump to a phase and its cues light up. The memo keeps your own notes per trick and gear on your device, and switch mode lines up what carries over between skis and a snowboard.
 
 ```bash
 cd web && npm install && npm run dev
@@ -71,7 +75,7 @@ pipeline/    the GPU job that runs GVHMR on Modal
 tp101/       Python package: schema checks, motion format, stand-in motion, pose metrics,
              recovery, quality scores, templates
 tests/       pytest suite
-web/         the website (React, TypeScript, three.js)
+web/         the website (React, TypeScript, three.js); web/src/lodge is the gear rack entrance
 web/public/  generated files the website reads (content, skeleton, motion clips)
 ```
 

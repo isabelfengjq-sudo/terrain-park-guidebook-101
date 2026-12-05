@@ -6,16 +6,19 @@ import { Selector } from "./components/Selector";
 import { SwitchMode } from "./components/SwitchMode";
 import { Viewer } from "./components/Viewer";
 import { loadContent, loadMotion, loadSkeleton } from "./data";
+import { Lodge } from "./lodge/Lodge";
 import type { Content, Gear, MotionFile, PhaseId, SkeletonSpec } from "./types";
 
 type Tab = "cues" | "switch" | "more";
 
-function readUrl() {
+// No gear in the URL means the visitor is still at the lodge entrance.
+function readUrl(prev?: { feature: string; trick: string }) {
   const p = new URLSearchParams(window.location.search);
+  const g = p.get("gear");
   return {
-    gear: (p.get("gear") === "snowboard" ? "snowboard" : "ski") as Gear,
-    feature: p.get("feature") ?? "flat_box",
-    trick: p.get("trick") ?? "fifty_fifty",
+    gear: (g === "ski" || g === "snowboard" ? g : null) as Gear | null,
+    feature: p.get("feature") ?? prev?.feature ?? "flat_box",
+    trick: p.get("trick") ?? prev?.trick ?? "fifty_fifty",
   };
 }
 
@@ -24,7 +27,7 @@ export default function App() {
   const [skeleton, setSkeleton] = useState<SkeletonSpec | null>(null);
   const [motion, setMotion] = useState<MotionFile | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [{ gear, feature, trick }, setSel] = useState(readUrl);
+  const [{ gear, feature, trick }, setSel] = useState(() => readUrl());
   const [phase, setPhase] = useState<PhaseId>("approach");
   const [tab, setTab] = useState<Tab>("cues");
 
@@ -38,17 +41,46 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Going back to the rack keeps the feature and trick you had open.
+    const onPop = () => setSel((s) => readUrl(s));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    if (!gear) return;
     const url = new URL(window.location.href);
     url.searchParams.set("gear", gear);
     url.searchParams.set("feature", feature);
     url.searchParams.set("trick", trick);
-    window.history.replaceState(null, "", url);
+    window.history.replaceState(window.history.state, "", url);
     const entry = content?.motions[`${trick}/${gear}/${feature}`];
     if (entry) loadMotion(entry.file).then(setMotion).catch((e) => setError(String(e)));
   }, [content, gear, feature, trick]);
 
   const onPhase = useCallback((p: PhaseId) => setPhase(p), []);
 
+  const pickGear = useCallback((g: Gear) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("gear", g);
+    window.history.pushState({ fromLodge: true }, "", url);
+    setSel((s) => ({ ...s, gear: g }));
+    window.scrollTo(0, 0);
+  }, []);
+
+  const toLodge = useCallback(() => {
+    if (window.history.state?.fromLodge) {
+      window.history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("gear");
+    window.history.pushState(null, "", url);
+    setSel((s) => ({ ...s, gear: null }));
+    window.scrollTo(0, 0);
+  }, []);
+
+  if (!gear) return <Lodge onPick={pickGear} />;
   if (error) return <div className="state">Something went wrong loading the guide: {error}</div>;
   if (!content || !skeleton) return <div className="state">Loading the park…</div>;
 
@@ -59,7 +91,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <div className="brand">
+        <button type="button" className="brand" onClick={toLodge} title="Back to the gear rack">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M3 27 16 5l13 22z" fill="currentColor" />
             <path d="M12 12.5 16 5l4 7.5-2 1-2-2-2 2z" fill="#fff" />
@@ -68,7 +100,7 @@ export default function App() {
             <h1>Terrain Park 101</h1>
             <p>Refresh the trick before you drop in.</p>
           </div>
-        </div>
+        </button>
         <a className="repo" href="https://github.com/isabelfengjq-sudo/terrain-park-guidebook-101" target="_blank" rel="noreferrer">
           How it's built
         </a>
@@ -79,7 +111,7 @@ export default function App() {
         gear={gear}
         feature={feature}
         trick={trick}
-        onGear={(g) => setSel((s) => ({ ...s, gear: g }))}
+        onChangeGear={toLodge}
         onFeature={(f) => setSel((s) => ({ ...s, feature: f }))}
         onTrick={(t) => setSel((s) => ({ ...s, trick: t }))}
       />

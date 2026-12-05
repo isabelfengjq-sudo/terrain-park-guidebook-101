@@ -2,6 +2,23 @@ import type { Content, Gear } from "../types";
 
 const GEAR_LABEL: Record<Gear, string> = { ski: "Skis", snowboard: "Snowboard" };
 
+function GearIcon({ gear }: { gear: Gear }) {
+  return gear === "ski" ? (
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M8 3c1.6 0 2.4 1 2.4 2.4V24c0 .8-.6 1.3-1.4 1.3h-1c-.8 0-1.4-.5-1.4-1.3V5.4C6.6 4 7 3 8 3Z" fill="currentColor" />
+      <path d="M17 3c1.6 0 2.4 1 2.4 2.4V24c0 .8-.6 1.3-1.4 1.3h-1c-.8 0-1.4-.5-1.4-1.3V5.4C15.6 4 16 3 17 3Z" fill="currentColor" opacity=".7" />
+      <rect x="5.4" y="12" width="6.2" height="4" rx="1" fill="#fff" opacity=".85" />
+      <rect x="14.4" y="12" width="6.2" height="4" rx="1" fill="#fff" opacity=".65" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="9" y="2" width="10" height="24" rx="5" fill="currentColor" />
+      <rect x="7.5" y="8.5" width="13" height="3" rx="1.5" fill="#fff" opacity=".85" transform="rotate(-12 14 10)" />
+      <rect x="7.5" y="16.5" width="13" height="3" rx="1.5" fill="#fff" opacity=".85" transform="rotate(6 14 18)" />
+    </svg>
+  );
+}
+
 function FeatureIcon({ id }: { id: string }) {
   return id === "tube" ? (
     <svg viewBox="0 0 64 28" aria-hidden="true">
@@ -22,7 +39,7 @@ export function Selector(props: {
   gear: Gear;
   feature: string;
   trick: string;
-  onGear: (g: Gear) => void;
+  onChangeGear: () => void;
   onFeature: (f: string) => void;
   onTrick: (t: string) => void;
 }) {
@@ -31,13 +48,11 @@ export function Selector(props: {
     <nav className="selector" aria-label="Choose a trick">
       <div className="step">
         <span className="step-label">1 · Gear</span>
-        <div className="segmented">
-          {(["ski", "snowboard"] as Gear[]).map((g) => (
-            <button key={g} className={gear === g ? "active" : ""} onClick={() => props.onGear(g)}>
-              {GEAR_LABEL[g]}
-            </button>
-          ))}
-        </div>
+        <button type="button" className="gear-current" onClick={props.onChangeGear} title="Back to the gear rack">
+          <GearIcon gear={gear} />
+          <span>{GEAR_LABEL[gear]}</span>
+          <span className="gear-change">Change</span>
+        </button>
       </div>
       <div className="step">
         <span className="step-label">2 · Feature</span>

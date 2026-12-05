@@ -28,7 +28,7 @@ a { color: var(--forest); }
 
 /* Header */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 14px; }
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0; text-align: left; }
 .brand svg { width: 34px; height: 34px; color: var(--forest); flex: none; }
 .brand h1 { font-size: 20px; letter-spacing: -0.01em; }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
@@ -41,6 +41,13 @@ a { color: var(--forest); }
 .segmented { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
 .segmented button { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; }
 .segmented button.active { background: var(--forest); color: #fff; }
+.gear-current { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 5px 6px 5px 8px; font-weight: 700; font-size: 14px; }
+.gear-current svg { width: 24px; height: 24px; color: var(--forest); }
+.gear-change { font-size: 12px; font-weight: 600; color: var(--forest); background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 3px 8px; margin-left: 4px; }
+.gear-current:hover .gear-change { background: var(--forest); border-color: var(--forest); color: #fff; }
+.app { animation: app-in 0.35s ease both; }
+@keyframes app-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app { animation: none; } }
 .feature-cards { display: flex; gap: 8px; }
 .feature-card { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 6px 12px 6px 8px; font-weight: 600; font-size: 14px; color: var(--muted); }
 .feature-card svg { width: 44px; height: 20px; }
@@ -153,5 +160,12 @@ a { color: var(--forest); }
   .viewer-presets { left: 10px; right: auto; top: 42px; }
   .viewer-controls { grid-template-columns: auto 1fr; }
   .speeds { grid-column: 1 / -1; justify-content: center; }
-  .feature-cards { flex-wrap: wrap; }
+  .gear-current { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 5px 6px 5px 8px; font-weight: 700; font-size: 14px; }
+.gear-current svg { width: 24px; height: 24px; color: var(--forest); }
+.gear-change { font-size: 12px; font-weight: 600; color: var(--forest); background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 3px 8px; margin-left: 4px; }
+.gear-current:hover .gear-change { background: var(--forest); border-color: var(--forest); color: #fff; }
+.app { animation: app-in 0.35s ease both; }
+@keyframes app-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app { animation: none; } }
+.feature-cards { flex-wrap: wrap; }
 }
