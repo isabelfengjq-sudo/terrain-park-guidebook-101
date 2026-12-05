@@ -1,4 +1,4 @@
-"""Command line: python -m tp101 {validate,export,metrics}."""
+"""Command line: python -m tp101 {validate,export,metrics,recover,quality}."""
 
 from __future__ import annotations
 
@@ -18,6 +18,13 @@ def main(argv: list[str] | None = None) -> int:
     m = sub.add_parser("metrics", help="print per-phase pose metrics for a motion file")
     m.add_argument("motion_file")
     m.add_argument("--gear", choices=["ski", "snowboard"], required=True)
+    r = sub.add_parser("recover", help="turn the GPU job's output into a motion clip on the feature")
+    r.add_argument("recovered", help="the .npz the GPU job wrote")
+    r.add_argument("clip", help="the clip's annotation, data/clips/<id>.yaml")
+    r.add_argument("--smooth", type=float, default=1.0, help="smoothing, in frames (0 = off)")
+    q = sub.add_parser("quality", help="print quality scores for a motion file")
+    q.add_argument("motion_file")
+    q.add_argument("--gear", choices=["ski", "snowboard"], required=True)
     args = parser.parse_args(argv)
 
     if args.cmd == "validate":
@@ -45,6 +52,26 @@ def main(argv: list[str] | None = None) -> int:
         summary = summarize_by_phase(Skeleton.load(SKELETON_PATH), motion, args.gear)
         print(json.dumps({p: {k: round(v, 3) for k, v in d.items()} for p, d in summary.items()},
                          indent=2))
+    elif args.cmd == "recover":
+        from .export import RECOVERED_DIR, SKELETON_PATH
+        from .motion import Skeleton
+        from .quality import quality_report
+        from .recover import load_clip, load_recovered, recover_clip
+
+        skel = Skeleton.load(SKELETON_PATH)
+        clip = load_clip(Path(args.clip))
+        motion = recover_clip(skel, clip, load_recovered(Path(args.recovered)), args.smooth)
+        out = RECOVERED_DIR / f"{clip.id}.json"
+        out.write_text(json.dumps(motion.to_json(), separators=(",", ":")))
+        print(f"wrote {out.relative_to(DATA_DIR.parent)}")
+        print(json.dumps(quality_report(skel, motion, clip.gear), indent=2))
+    elif args.cmd == "quality":
+        from .export import SKELETON_PATH
+        from .motion import Motion, Skeleton
+        from .quality import quality_report
+
+        motion = Motion.from_json(json.loads(Path(args.motion_file).read_text()))
+        print(json.dumps(quality_report(Skeleton.load(SKELETON_PATH), motion, args.gear), indent=2))
     return 0
 
 

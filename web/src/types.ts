@@ -68,7 +68,7 @@ export interface Content {
   metrics: Metric[];
   sources: Record<string, Source>;
   tricks: Trick[];
-  motions: Record<string, { file: string; source: string }>;
+  motions: Record<string, { file: string; source: string; takes: number }>;
 }
 
 export interface SkeletonSpec {
@@ -87,7 +87,11 @@ export interface MotionFile {
     gear: Gear;
     feature: string;
     stance: string | null;
-    source: { kind: string; note: string };
+    source: {
+      kind: "stand_in" | "rider_clip" | "rider_template";
+      note: string;
+      credits?: { credit: string; url: string }[];
+    };
     feature_geometry: { top: number; ramp_start: number; ramp_end: number; length: number };
   };
   root_pos: [number, number, number][];
