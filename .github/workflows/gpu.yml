@@ -8,6 +8,11 @@ on:
     paths: [pipeline/gvhmr_modal.py, .github/workflows/gpu.yml]
   workflow_dispatch:
 
+# One deploy at a time; a newer push replaces a deploy that hasn't finished.
+concurrency:
+  group: gpu-deploy
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
