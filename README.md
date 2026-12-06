@@ -24,11 +24,9 @@ Work in progress. Phase 1, the trick guide site with hand-posed stand-in motion,
 
 ## The site
 
-The site opens on what looks like a 90s film snapshot of a ski lodge: a snow path runs up to a wooden chalet, a gondola climbs past the peaks behind it, and two A-frame racks stand in the snow, neon skis on the left and snowboards on the right. Pick one and the camera's aperture closes on it, and you pick your rider from a page printed like an '80s ski poster: cream paper, a striped sunset over the range, ski tracks in the snow, and one poster for each rider on that gear, with a night-flash portrait of the rider throwing a trick (a daffy, a layout backflip, a rodeo 540 mute, a Japan air or a McTwist). The portraits are rendered on the same body rig as the 3D riders, and the rider you pick is the one the guide's viewer plays. Then you are at the top of a terrain park, looking down a line of jumps, rails and boxes, with a red box on the left and a red tube on the right. Pick a feature and the guide opens for that gear, rider and feature. Neither picture is a photo: both are 3D scenes built in Python and rendered with Blender's Cycles, then graded like film (faded blacks, warm highlights, halation, a little lens softness); grain, a light leak and the date stamp are added live. The browser's back button, the logo and the "Change" buttons walk you back a step at a time. Motion switches off when the visitor prefers reduced motion. How the pictures are made is in [art/photo](art/photo).
+The site opens on what looks like a 90s film snapshot of a ski lodge: a snow path runs up to a wooden chalet, a gondola climbs past the peaks behind it, and two A-frame racks stand in the snow, neon skis on the left and snowboards on the right. Pick one and the camera's aperture closes on it, then you are at the top of a terrain park, looking down a line of jumps, rails and boxes, with a red box on the left and a red tube on the right. Pick a feature and the guide opens for that gear and feature, with a 3D rider doing the trick: Neon, in a late-'80s neon one-piece, on skis, and Dusk, a mid-'80s snowboarder, on a snowboard. Neither picture is a photo: both are 3D scenes built in Python and rendered with Blender's Cycles, then graded like film (faded blacks, warm highlights, halation, a little lens softness); grain, a light leak and the date stamp are added live. The browser's back button, the logo and the "Change" buttons walk you back a step at a time. Motion switches off when the visitor prefers reduced motion. How the pictures are made is in [art/photo](art/photo).
 
-![The rider page: "Pick your rider" in two-ink poster type over a striped sunset and a blue mountain range, with three posters of skiers, Neon throwing a daffy, Racer a layout backflip and Newschool a rodeo 540 mute, each shot at night with a flash](docs/riders.jpg)
-
-![The feature page: the top of a terrain park in the same film look, a run of jumps between pine forests, with a red box on the left and a red tube on the right, under the title "Pick your feature"](docs/park.jpg)
+![The second page: the top of a terrain park in the same film look, a run of jumps between pine forests, with a red box on the left and a red tube on the right, under the title "Pick your feature"](docs/park.jpg)
 
 ![The trick guide: a snowboarder in a 50-50 on a flat box, with cues by phase and a personal memo](docs/screenshot.png)
 
@@ -42,7 +40,7 @@ The site is built with React, TypeScript and three.js, and deploys to GitHub Pag
 
 ## Reference motion built on a body rig
 
-Video only gives the clips someone filmed. The rig builds a trick from its cues instead, on a full body with a skeleton, skin and gear, so any trick can be shown on any feature, by any of five retro riders, and with each common mistake (leaning back, eyes down, a caught edge, open shoulders). Every frame is solved with the gear laid flat on the feature, and the motion is written both as rider models for the viewer and as clips in the site's motion format, so the metrics and quality scores read it like video motion.
+Video only gives the clips someone filmed. The rig builds a trick from its cues instead, on a full body with a skeleton, skin and gear, so any trick can be shown on any feature, by any of five retro riders (the site shows two of them for now), and with each common mistake (leaning back, eyes down, a caught edge, open shoulders). Every frame is solved with the gear laid flat on the feature, and the motion is written both as rider models for the viewer and as clips in the site's motion format, so the metrics and quality scores read it like video motion.
 
 The riders' video tunes it: against the three filmed snowboard takes on the flat box, the clean 50-50 is about as different from their average as two filmed takes are from each other (gap 1.09), with no jolts, no sinking and no floating on any of its 20 clips. See [rig/README.md](rig/README.md).
 
@@ -86,8 +84,7 @@ rig/         the body rig: dressed rider models and tricks built from their cues
 tp101/       Python package: schema checks, motion format, stand-in motion, pose metrics,
              recovery, quality scores, templates
 tests/       pytest suite
-web/         the website (React, TypeScript, three.js); web/src/scenes holds the lodge and park pages,
-             web/src/rider the rider posters
+web/         the website (React, TypeScript, three.js); web/src/scenes holds the lodge and park pages
 art/photo/   the 3D scenes and film grade behind those two pages (Blender as a Python module)
 web/public/  generated files the website reads (content, skeleton, motion clips, rider models)
 ```

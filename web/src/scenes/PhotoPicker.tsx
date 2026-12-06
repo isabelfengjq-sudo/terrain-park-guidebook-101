@@ -27,7 +27,7 @@ export interface Plate {
   placeholder: string;
 }
 
-export function useReducedMotion() {
+function useReducedMotion() {
   const query = "(prefers-reduced-motion: reduce)";
   const [reduce, setReduce] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
@@ -40,7 +40,7 @@ export function useReducedMotion() {
 }
 
 /** A point-and-shoot camera date stamp, like '98 12 5. */
-export function dateStamp(d = new Date()) {
+function dateStamp(d = new Date()) {
   return `'${String(d.getFullYear()).slice(2)} ${d.getMonth() + 1} ${d.getDate()}`;
 }
 

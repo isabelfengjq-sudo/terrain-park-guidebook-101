@@ -6,7 +6,7 @@ It makes two things:
 
 | Output | What it is | Who reads it |
 | --- | --- | --- |
-| `web/public/riders/<look>.glb` | A dressed rider model (glTF 2.0): skinned body, gear anchors, and every clip as an animation | The site's 3D viewer |
+| `web/public/riders/<look>.glb` | A dressed rider model (glTF 2.0): skinned body, gear anchors, and every clip as an animation | The site's 3D viewer, which ships `neon` and `dusk` |
 | `data/motion/rig/*.json` | The same clips on the site's SMPL skeleton (`tp101-motion/1`) | `python -m tp101 export`, the metrics, the quality scores and the clip coach |
 
 ## The riders
@@ -68,7 +68,7 @@ Against the three filmed snowboard takes on the flat box, the clean 50-50 scores
 
 ```bash
 cd rig && npm install
-node bake.js              # every rider model (about a minute each); node bake.js dusk neon for some
+node bake.js neon dusk    # the two rider models the site ships (about a minute each); no names bakes all five
 node motion.js            # the reference clips, in the site's format (about 45 s)
 cd .. && python -m tp101 export && pytest -q
 ```
@@ -79,6 +79,6 @@ cd .. && python -m tp101 export && pytest -q
 
 ## Adding to it
 
-- **A look**: add an entry to `looks.js` (body preset, cut, head, eyes, parts, colours, gear graphics) and bake it. To show it on the site, add it to `FIGURES` in `web/src/scene/FigureRider.tsx`.
+- **A look**: add an entry to `looks.js` (body preset, cut, head, eyes, parts, colours, gear graphics) and bake it. To show it on the site, point `FIGURE` in `web/src/scene/FigureRider.tsx` at it for its gear.
 - **A trick**: write its plan and key moments like `src/fifty.js`, add a solver entry like `fiftyFifty` in `src/solve.js`, then bake its clips and write its motion in `bake.js` and `motion.js`.
 - **A feature**: add its geometry to `features.json`. The plan works from its height, ramp and length.
