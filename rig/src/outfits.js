@@ -25,6 +25,7 @@ module.exports = function install(Human) {
     c.hc = [0, e[1] + 0.018, (hd[2] + e[2]) / 2 - 0.012];
     c.chestY = (c.J.neck_hi[1] + c.hip) / 2 + 0.11;
     c.waistY = c.hip + 0.085;
+    c.bootTop = look.gear === 'board' ? 0.24 : 0.28;
     return c;
   }
   function armAt(c, p, sd) { const a = c.J['upperarm_' + sd], w = c.J['hand_' + sd], ax = sub(w, a), L = len(ax), t = dot(sub(p, a), ax) / (L * L); return { t, s: (t - 1) * L, el: dot(sub(p, c.J['forearm_' + sd]), ax) / L, L }; }
@@ -50,13 +51,18 @@ module.exports = function install(Human) {
       if (mat !== 'glove' && P.cuff && A.s > -0.09 && A.s < -0.052) mat = 'band';
       return { off, mat };
     }
-    const jw = smooth(c.hem - 0.006, c.hem + 0.006, y), back = p[2] < c.J.pelvis[2] - 0.06 ? 0.004 * smooth(c.hem, c.hem + 0.25, y) : 0;
+    // (a one-piece has no hem: the suit runs from the trunk's fullness into the legs' over a hand's width, not in a step)
+    const jw = cut.onepiece ? smooth(c.hem - 0.05, c.hem + 0.12, y) : smooth(c.hem - 0.006, c.hem + 0.006, y), back = p[2] < c.J.pelvis[2] - 0.06 ? 0.004 * smooth(c.hem, c.hem + 0.25, y) : 0;
     let pants = 0.022 + 0.026 * bag, mat = jw > 0.5 ? 'jacket' : 'pants';
     if (g === 4 || g === 5) {
       const sd = g === 4 ? 'L' : 'R', k = c.J['shin_' + sd];
       pants += (0.005 + 0.01 * bag) * Math.exp(-(((y - k[1]) / 0.07) ** 2)) + (p[2] < k[2] ? (0.0012 + 0.004 * bag) * Math.sin((y - k[1]) / 0.026 * 2 * Math.PI) * Math.exp(-(((y - k[1] + 0.01) / 0.04) ** 2)) : 0);
-      pants += (0.008 + 0.02 * bag) * smooth(0.385, 0.33, y) * smooth(0.27, 0.30, y) - (0.04 + 0.03 * bag) * smooth(0.28, 0.24, y);
-      { const lg0 = legAt(c, p, sd); if (y > lg0.knee + 0.06) pants *= 0.3 + 0.7 * smooth(-0.75, -0.05, lg0.outward); }      // (thin on the inner thigh: two inflated legs must not fuse at the crotch, or a split stretches a web between them)
+      // belled over the boot's cuff, then inside the boot it is the boot (heights from the boot's top: a soft board boot is 4 cm lower than a ski boot)
+      const cuff = c.bootTop - 0.28;
+      pants += (0.008 + 0.02 * bag) * smooth(0.385 + cuff, 0.33 + cuff, y) * smooth(0.27 + cuff, 0.30 + cuff, y) - (0.04 + 0.03 * bag) * smooth(0.28 + cuff, 0.24 + cuff, y);
+      // thin on the inner thigh: two inflated legs must not fuse at the crotch, or a split stretches a web between them (faded in above the
+      // knee: a sudden change of thickness tears the surface)
+      { const lg0 = legAt(c, p, sd), up = smooth(lg0.knee + 0.03, lg0.knee + 0.12, y); pants *= 1 - up * 0.7 * (1 - smooth(-0.75, -0.05, lg0.outward)); }
       if (jw <= 0.5) { const lg = legAt(c, p, sd);
         if (P.pantStripe && lg.outward > 0.93) mat = 'pipe';
         else if (P.kneePanel && lg.outward > -0.2 && lg.front > -0.3 && y > lg.knee - 0.07 && y < lg.knee + 0.2) mat = 'panel';
@@ -72,9 +78,18 @@ module.exports = function install(Human) {
     const jacketOff = 0.031 + 0.03 * bag;
     return { off: pants + (jacketOff + back - pants) * jw, mat };
   }
+  // how far the cloth stands off the skin, blended over the body parts near the point (trunk, neck, arms, legs): each part cuts its cloth its
+  // own way, and taking only the nearest part's cut makes a step where the nearest part changes, which the mesh shows as a tear or a hole
+  function blended(c, p, o) {
+    const gd = o.gd, r0 = region(c, p, o.g); if (!gd) return r0;
+    let m = 1e9; for (let g = 0; g < 6; g++) if (gd[g] < m) m = gd[g];
+    let sw = 0, off = 0;
+    for (let g = 0; g < 6; g++) { const e = (gd[g] - m) / 0.03; if (!(e < 1)) continue; const w = (1 - e) * (1 - e); sw += w; off += w * (g === o.g ? r0.off : region(c, p, g).off); }
+    return { off: off / sw, mat: r0.mat };
+  }
   function skirt(c, p) {
     const k = c.sk, bag = (c.look.cut || {}).baggy || 0, w = 0.03 + 0.03 * bag, dx = (p[0] - k.cx) / (k.x + w), dz = (p[2] - k.cz) / ((p[2] > k.cz ? k.zf : k.zb) + w), n = 3, r = Math.pow(Math.pow(Math.abs(dx), n) + Math.pow(Math.abs(dz), n), 1 / n);
-    return Math.max((r - 1) * (k.x + w), c.hem - 0.04 * bag - p[1], p[1] - c.hip - 0.02);
+    return smax(Math.max((r - 1) * (k.x + w), p[1] - c.hip - 0.02), c.hem - 0.04 * bag - p[1], 0.012);      // (the hem's edge rounded, not a cut)
   }
   function boot(c, p, sd) {
     const t = c.J['talus_' + sd], ax = t[0], az = t[2] + 0.006 + 0.05 * Math.max(0, p[1] - 0.08), soft = c.look.gear === 'board';
@@ -129,12 +144,17 @@ module.exports = function install(Human) {
   function dist(c, x, y, z, mask, out) {
     const p = [x, y, z], o = c.out, d0 = B.dist(c.cB, x, y, z, mask, o);
     if (d0 > 0.2 && !out) return d0 - 0.07;
-    const r = region(c, p, o.g), db = d0 - r.off;
+    const r = blended(c, p, o), db = d0 - r.off;
     let d = db, m = r.mat;
     const cut = c.look.cut || {};
-    if (!cut.onepiece && (o.g === 0 || o.g === 4 || o.g === 5)) { const sk = skirt(c, p), j = smin(r.mat === 'jacket' || r.mat === 'panel' || r.mat === 'belt' ? db : 1e9, sk, 0.04); if (j < d) { d = j; m = r.mat === 'pants' || r.mat === 'pipe' ? 'jacket' : r.mat; } }
     // each leg's cloth stops short of the middle below the crotch, so the two legs never fuse (a fused pair stretches into a web when they part)
-    if ((o.g === 4 || o.g === 5) && y < c.hip - 0.05) { const sd = o.g === 4 ? 'L' : 'R', s = Math.sign(c.J['thigh_' + sd][0] - c.J.pelvis[0]) || 1; d = smax(d, 0.007 - s * (x - c.J.pelvis[0]), 0.004); }
+    // (cut on both sides of the midline whichever part is nearest, and faded in from the crotch down: cut only where a leg was nearest, the
+    // field stepped where the nearest part changed, and the mesh tore there)
+    if (y < c.hip - 0.02) { const w = -0.03 + 0.037 * smooth(c.hip - 0.03, c.hip - 0.08, y); d = smax(d, w - Math.abs(x - c.J.pelvis[0]), 0.004); }
+    // the jacket's skirt over hips and seat, joined softly to the jacket above the hem and only just rounded into the pants below it (the joint's softness
+    // eased over 2 cm: switched at the hem, the field stepped there and the hem's edge came out ragged)
+    if (!cut.onepiece) { const sk = skirt(c, p), k = 0.008 + 0.032 * smooth(c.hem - 0.01, c.hem + 0.01, y), j = smin(d, sk, k);
+      if (j < d - 1e-7) m = r.mat === 'pants' || r.mat === 'pipe' ? 'jacket' : r.mat; d = j; }
     for (const sd of ['L', 'R']) { const b = boot(c, p, sd); if (b < d) m = 'boot'; d = smin(d, b, 0.006); }
     const hd = head(c, p); if (hd.d < d) m = hd.m; d = smin(d, hd.d, 0.006);
     const gg = eyes(c, p); if (gg.d < d) m = gg.m; d = smin(d, gg.d, 0.004);

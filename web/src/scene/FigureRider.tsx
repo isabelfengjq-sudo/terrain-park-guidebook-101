@@ -4,6 +4,7 @@ import { AnimationMixer, type Object3D, type SkinnedMesh, Vector3 } from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { Gear } from "../types";
+import { applyDualQuaternionSkinning } from "./dualQuaternionSkin";
 import { boardMesh, type FigureLook, poleMesh, skiMesh } from "./figureGear";
 
 // The dressed riders, baked by rig/bake.js: one glTF model per look, holding the skinned figure, its gear anchors and
@@ -33,6 +34,7 @@ export function FigureRider(props: {
         o.frustumCulled = false; // its bounds are the bind pose's, at the origin; the rider travels 15 m
         o.castShadow = true;
         o.receiveShadow = true;
+        applyDualQuaternionSkinning(o as SkinnedMesh); // bends keep their volume: no pinched knees or hips
       }
       // gear anchors carry their size; hang the look's gear on them
       const e = o.userData as { length?: number };

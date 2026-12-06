@@ -56,7 +56,8 @@ function plan(geo, gear, opt = {}) {
     if (t < tLand && t > tOff) return -0.12 * sm((t - tOff) / T2) * (1 - sm((t - tOff - T2 * 0.6) / (T2 * 0.4)));   // nose eases down to meet the snow
     return 0;
   };
-  return { v, vBox, x0, xTake, tTake, tOn, xOn, xOff, tOff, tLand, xLand, tEnd, T1, T2, landC, hop, xAt, liftAt, pitchAt,
+  const vOn = -vy1 + (geo.top - rampH(xTake)) / T1, vLand = vy2 - G * T2;          // how fast the gear comes down onto the feature and the snow
+  return { v, vBox, x0, xTake, tTake, tOn, xOn, xOff, tOff, tLand, xLand, tEnd, T1, T2, landC, hop, vOn, vLand, xAt, liftAt, pitchAt,
     phases: [
       { id: 'approach', start: 0, end: tTake - 0.12 },
       { id: 'takeoff', start: tTake - 0.12, end: tOn },
@@ -75,15 +76,26 @@ function crouch(P, t, gear, tune = {}) {
   if (t < P.tTake - popT) return lerp(ride, load1, sm((t - (P.tTake - popT - 0.35)) / 0.35));
   if (t < P.tTake) return lerp(load1, pre, sm((t - (P.tTake - popT)) / popT));
   if (t < P.tOn) return lerp(pre, 0.12, sm((t - P.tTake) / P.T1));
-  const settle = 0.4, absorb = 0.1, cOn = board ? 0.08 : 0.25;
-  if (t < P.tOn + absorb) return lerp(0.12, cOn, 1 - (1 - (t - P.tOn) / absorb) ** 2);
-  if (t < P.tOff - 0.4) return lerp(cOn, slide, sm((t - P.tOn - absorb) / settle));
+  const settle = 0.4, absorb = 0.1;
+  if (t < P.tOff - 0.4) return lerp(0.12, slide, sm((t - P.tOn) / (absorb + settle))) + soak(P.vOn, t - P.tOn, 14, board);
   if (t < P.tOff - popOff) return lerp(slide, load2, sm((t - (P.tOff - 0.4)) / (0.4 - popOff)));
   if (t < P.tOff) return lerp(load2, pre, sm((t - (P.tOff - popOff)) / popOff));
   if (t < P.tLand) return lerp(pre, 0.12, sm((t - P.tOff) / (P.T2 * 0.8)));
-  const a1 = 0.3, r1 = 0.6 * (0.6 + 0.6 * P.landC);
-  if (t < P.tLand + a1) return lerp(0.12, P.landC, 1 - (1 - (t - P.tLand) / a1) ** 2);
-  return lerp(P.landC, ride, sm((t - P.tLand - a1) / r1));
+  return lerp(0.12, ride, sm((t - P.tLand) / 0.9)) + soak(P.vLand, t - P.tLand, 10, board);
+}
+
+// A landing, soaked up by the legs. The gear stops dead on the feature or the snow, but the body does not: it keeps falling at the speed it
+// came down with and the knees fold under it, then it rises back over a few tenths of a second. (Before, the crouch began at its own pace
+// whatever the drop, so the hips stopped in one frame, a jolt of about 6 g on every landing.) One critically damped swing: s seconds after
+// touching down, starting at the speed the hips need to keep falling (most of it, but at most 1.6 m/s: the rest is lost in the impact, shared
+// between the hips and the boots, so neither changes speed by more than about 50 m/s^2 in a frame, under the quality score's 6 g), peaking about 1/w
+// seconds in and never overshooting. K: how far the hips drop per unit of crouch (m), measured on the rig; a ski stance is capped
+// shallower, since past mid crouch the rig pitches the trunk forward instead of lowering the hips.
+function soak(vy, s, w, board) {
+  if (!(s > 0)) return 0;
+  const K = board ? 0.2 : 0.17, v0 = Math.min(0.85 * Math.abs(vy), 1.6) / K, cap = board ? 0.8 : 0.4;
+  const om = Math.max(w, v0 / (Math.E * cap));
+  return v0 * s * Math.exp(-om * s);
 }
 
 // The written pose at time t (before the solver), the reach of a grab, and how high the gear rides.
