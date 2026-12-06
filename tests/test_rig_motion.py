@@ -20,7 +20,7 @@ from tp101.template import gap_score, template_spread
 
 SKEL = Skeleton.load(DATA_DIR / "skeleton" / "smpl22.json")
 RIG = load_rig()
-VARIANTS = ("clean", "lean_back", "eyes_down", "edge", "shoulders_open")
+VARIANTS = ("clean", "lean_back", "eyes_down", "edge", "shoulders_open", "late_line")
 CASES = [(g, f) for g in ("ski", "snowboard") for f in ("flat_box", "tube")]
 
 

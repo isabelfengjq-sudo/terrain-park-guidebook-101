@@ -33,10 +33,11 @@ A model is about 2 MB and holds:
 
 A trick is written as **key moments**, and the rig solves every frame (`src/fifty.js`, `src/solve.js`):
 
-1. **Plan** from the feature and the approach speed (3 m/s): where the rider pops, lands on the feature, leaves it and lands, with real ballistics for the two short airs.
+1. **Plan** from the feature and the approach speed (3 m/s): the line in (走线), and where the rider pops, lands on the feature, leaves it and lands, with real ballistics for the two short airs. The rider drops in 0.9 m off the feature's centre line, 7.5 m before the ramp, and makes one smooth turn (a smootherstep in x, so no jolt at either end) that is straight and centred 2.5 m before the ramp, about 4 m before the pop. Through the turn the gear leans as its speed and curvature need, atan(v²κ/g), and each piece's low edge stays on the snow.
 2. **Pose** at each moment: how deep the rider sinks (one number, 0 tall to 1 deepest, eased between moments), arms out for balance on a board, eyes to the end of the feature, shoulders closed over the board.
 3. **Solve**: the legs have one owner. The pose says how deep, the solver puts each boot in its binding (or keeps the skis parallel), and grounding comes last.
-4. **Place** in the site's frame (travel along +x, y up): the gear is laid flat and along the feature, and its lowest corner is set on the snow, the ramp or the feature's top.
+4. **Balance**: while the gear rides steadily (the approach before loading the pop, the feature between landing and the exit pop, the run-out once the landing is absorbed), each frame's centre of mass is moved to where `TECHNIQUE.balance` says, by one Newton step on a numeric Jacobian (`balanceTrack` in `src/solve.js`). Board: an even 50/50 between the bindings, over the board's centre line; the knobs are the two knees (one bends, one opens) and the hips sitting back or forward. Ski: 12 cm ahead of the ankles, over the balls of the feet; the knob is mostly the trunk and a little of the shins. The pop, the airs and the landings keep the moves as written, since an ollie loads the tail on purpose, and the knobs are eased across them.
+5. **Place** in the site's frame (travel along +x, y up): the gear is laid flat and along the feature, and its lowest corner is set on the snow, the ramp or the feature's top.
 
 Each common mistake is the clean 50-50 with one change, faded in over the approach and out on the exit:
 
@@ -46,6 +47,7 @@ Each common mistake is the clean 50-50 with one change, faded in over the approa
 | `eyes_down` | `eyes_to_the_end` | Head drops to look at the feet |
 | `edge` | `flat_base` | The gear rides on an edge, tilted 9° across the feature |
 | `shoulders_open` | `shoulders_aligned_board` / `_ski` | Shoulders twist 32° off the gear |
+| `late_line` | `straight_approach` | The turn onto the feature starts 4 m before the ramp and is still going up the ramp to the lip: the gear is on edge at the takeoff |
 
 ## Retargeting to the site's skeleton
 
@@ -62,7 +64,25 @@ Every clip, clean and mistaken, on both features and both gears (20 clips), is h
 | Knee hyperextension | 0% |
 | Line offset (ankles) | 0 cm on skis, 4 cm on a board: a snowboarder's ankles sit toward the heel edge |
 
-Against the three filmed snowboard takes on the flat box, the clean 50-50 scores a **gap of 1.09**: about as different from their average as two filmed takes are from each other. On the box itself the knees (140° against the riders' 142°), eyes (19° head pitch against 21°) and shoulders (16° off the board against 14°) all sit within the riders' own variation. Each mistake moves the metric of the cue it breaks: leaning back shifts the hips 0.2 leg lengths behind the feet, eyes down adds 10° (board) to 32° (skis) of head pitch, open shoulders add about 30°. The caught edge does not show in body metrics, since edge angle needs the gear; the figure shows it.
+Against the three filmed snowboard takes on the flat box, the clean 50-50 scores a **gap of 0.88** (1.09 before the balance step): about as different from their average as two filmed takes are from each other. On the box itself the knees (140° against the riders' 142°), eyes (19° head pitch against 21°) and shoulders (16° off the board against 14°) all sit within the riders' own variation. Each mistake moves the metric of the cue it breaks: leaning back shifts the hips 0.2 leg lengths behind the feet, eyes down adds 10° (board) to 32° (skis) of head pitch, open shoulders add about 30°. The caught edge does not show in body metrics, since edge angle needs the gear; the figure shows it.
+
+## Technique overlays
+
+`tp101/technique.py` measures what joint angles alone don't show, the same way on the rig reference and on filmed takes, and the export writes it into each motion file (`meta.technique`) for the viewer to draw:
+
+- **Centre of mass**: a segment model of the body (de Leva 1996) on the SMPL skeleton.
+- **Where the weight is**: the centre of pressure is the zero-moment point of the centre of mass (straight below it at a steady speed, shifted by braking, pops and landings; across the gear, the turn's acceleration is taken from the feet). Board: share on the front foot, and heel edge to toe edge. Ski: heel to toe of the boots, and left ski to right ski. It is an estimate from body position, not a pressure measurement.
+- **The line**: the feet's path on the snow, and how far before the pop it is straight (within 3°) and centred (within 15 cm).
+
+| Slide, flat box | Front foot (board) / heel-to-toe (ski) | Line straight before the pop |
+| --- | --- | --- |
+| Board reference | 0.54 | 4.1 m |
+| Board, leaning back | 0.28 | 4.1 m |
+| Three filmed board takes | 0.36 to 0.52 | (the clips start too close to the box to tell) |
+| Ski reference | 0.77, over the balls of the feet | 4.0 m |
+| Late line | as clean | 0.1 m |
+
+The viewer draws the line with its marks (drop in, straight from here, pop), the centre of mass with a plumb line to the surface, the base of support under the boots, the centre of pressure on it, and two weight bars. The Technique pill turns them off.
 
 ## Run it
 

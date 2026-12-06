@@ -12,6 +12,22 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const copy = o => JSON.parse(JSON.stringify(o));
 const lerp = (a, b, t) => a + (b - a) * t;
+const S5 = x => { x = clamp(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10); };   // smootherstep: no jerk at either end
+const dS5 = x => (x <= 0 || x >= 1 ? 0 : 30 * x * x * (x - 1) * (x - 1));
+const ddS5 = x => (x <= 0 || x >= 1 ? 0 : 60 * x * (2 * x * x - 3 * x + 1));
+
+// The technique, as numbers the rig is held to (see data/metrics.yaml).
+//   line: the approach (走线). The rider drops in `side` m off the feature's centre line, `run` m before the ramp, and makes
+//     one smooth turn that ends `linedUp` m before the ramp starts: from there to the pop the gear is straight and flat on
+//     the centre line. The turn's lean (edge angle) is what its speed and curvature need: atan(v^2 k / g).
+//   balance: where the centre of mass sits over the feet while the gear is on a surface, along the gear (m). Board: from the
+//     midpoint of the two bindings, + toward the front foot (0 = an even 50/50); and across it, over the board's centre line
+//     (a flat base). Ski: ahead of the ankles (about over the balls of the feet, the middle of the base of support a ski
+//     boot gives); left and right are even by symmetry.
+const TECHNIQUE = {
+  line: { run: 7.5, side: -0.9, linedUp: 2.5 },   // from the far side, so the default cameras see the line ahead of the rider
+  balance: { board: 0.0, ski: 0.12 },
+};
 
 // Variants: the clean trick and four common mistakes, each the cue it breaks (see data/tricks/fifty_fifty.yaml).
 const VARIANTS = {
@@ -20,14 +36,20 @@ const VARIANTS = {
   eyes_down: { cue: 'eyes_to_the_end' },
   edge: { cue: 'flat_base' },
   shoulders_open: { cue: 'shoulders_aligned' },
+  late_line: { cue: 'straight_approach' },
 };
 // the cue id in the trick's data: the shoulders cue is written separately for each gear
 const cueFor = (variant, gear) => { const c = VARIANTS[variant].cue; return c === 'shoulders_aligned' ? `${c}_${gear === 'ski' ? 'ski' : 'board'}` : c; };
 
 // Where and when everything happens, from the feature and the approach speed.
 function plan(geo, gear, opt = {}) {
-  const v = opt.speed || 3.0, vBox = v * 0.94;
-  const x0 = geo.ramp_start - 3.0;
+  const v = opt.speed || 3.0, vBox = v * 0.94, L = TECHNIQUE.line;
+  const x0 = geo.ramp_start - L.run;
+  // the line on the snow: z(x), one smooth turn from `side` onto the centre line. A late line keeps turning up the ramp to the lip.
+  const late = opt.variant === 'late_line';
+  const xs = late ? geo.ramp_start - 4.0 : x0, xl = late ? geo.ramp_end : geo.ramp_start - L.linedUp, span = xl - xs;
+  const zOf = x => L.side * (1 - S5((x - xs) / span));
+  const dzOf = x => -L.side * dS5((x - xs) / span) / span, ddzOf = x => -L.side * ddS5((x - xs) / span) / (span * span);
   const rampH = x => (x <= geo.ramp_start ? 0 : x >= geo.ramp_end ? geo.top : geo.top * (x - geo.ramp_start) / (geo.ramp_end - geo.ramp_start));
   const slope = Math.atan2(geo.top, geo.ramp_end - geo.ramp_start);
   const xTake = geo.ramp_end - 0.04, tTake = (xTake - x0) / v;
@@ -56,7 +78,16 @@ function plan(geo, gear, opt = {}) {
     if (t < tLand && t > tOff) return -0.12 * sm((t - tOff) / T2) * (1 - sm((t - tOff - T2 * 0.6) / (T2 * 0.4)));   // nose eases down to meet the snow
     return 0;
   };
-  return { v, vBox, x0, xTake, tTake, tOn, xOn, xOff, tOff, tLand, xLand, tEnd, T1, T2, landC, hop, xAt, liftAt, pitchAt,
+  // across the feature, heading and the turn's lean, all from the line (the rider travels along x at speed v)
+  const zAt = t => (t < tTake ? zOf(xAt(t)) : 0);
+  const yawAt = t => (t < tTake ? Math.atan(dzOf(xAt(t))) : 0);
+  const rollAt = t => {
+    if (t >= tTake) return 0;
+    const x = xAt(t), d1 = dzOf(x), k = ddzOf(x) / Math.pow(1 + d1 * d1, 1.5), vp = v * Math.sqrt(1 + d1 * d1);
+    return Math.atan(vp * vp * k / G);
+  };
+  const line = { start: [x0, zOf(x0)], linedUp: [xl, 0], pop: [xTake, 0] };
+  return { v, vBox, x0, xTake, zAt, yawAt, rollAt, line, tTake, tOn, xOn, xOff, tOff, tLand, xLand, tEnd, T1, T2, landC, hop, xAt, liftAt, pitchAt,
     phases: [
       { id: 'approach', start: 0, end: tTake - 0.12 },
       { id: 'takeoff', start: tTake - 0.12, end: tOn },
@@ -65,6 +96,9 @@ function plan(geo, gear, opt = {}) {
     ],
     events: { pop: tTake - 0.12, on_feature: tOn, off_feature: tOff, landed: tLand } };
 }
+
+// Is the gear on a surface at time t (not in one of the two short airs)?
+const onSurface = (P, t) => !((t > P.tTake && t < P.tOn) || (t > P.tOff && t < P.tLand));
 
 // How deep the rider sits, 0 tall .. 1 deepest (as the rig's own moves count it). ride = 0.15.
 function crouch(P, t, gear, tune = {}) {
@@ -103,13 +137,27 @@ function poseAt(H, sk, gear, P, t, variant = 'clean', tune = {}) {
   p.spine.twist += tune.twist ?? (board ? -7 : 0);                                       // shoulders closed over the board the whole way
   p.neck.flex += look * on + (tune.approachLook ?? (board ? 20 : 14)) * (1 - on);         // off the feature: eyes a few metres ahead
 
+  // balance: the centre of mass moved along the gear by `tune.balance` (solved per frame in solve.js to meet TECHNIQUE.balance).
+  // Board: one knee bends and the other opens, so the hips travel toward that foot (the board is levelled afterwards, so a roll
+  // of the hips alone would only tip the whole rider). Ski: the trunk comes up or bends and the shins open or close in the
+  // boots a little (most of it is the trunk: the shins in a stiff boot are where the pop comes from).
+  const bd = tune.balance || 0;
+  if (bd) {
+    if (board) { p.leg_L.knee += bd; p.leg_L.flex += 0.7 * bd; p.leg_R.knee -= bd; p.leg_R.flex -= 0.7 * bd; }
+    else { p.spine.flex -= bd; p.neck.flex += 0.6 * bd; for (const sd of ['L', 'R']) { p['leg_' + sd].ankle += 0.3 * bd; p['leg_' + sd].knee -= 0.3 * bd; } }
+  }
+
+  // and across a board (`tune.balanceSide`): the hips sit back toward the heel edge or forward toward the toes
+  const bs = tune.balanceSide || 0;
+  if (bs && board) { for (const sd of ['L', 'R']) p['leg_' + sd].flex += bs; p.spine.flex -= 0.5 * bs; }
+
   // the mistake, faded in over the last of the approach and out on the exit
   const w = sm((t - (P.tTake - 0.8)) / 0.4) * (1 - sm((t - P.tOff - 0.05) / 0.25));
   if (variant === 'lean_back') {
     if (board) {
       // weight on the tail (the back foot, R for a regular rider): back knee folds, front leg straightens, the trunk falls back over the tail
       // (the legs change only on the feature: at a pop the legs are already reaching, and straightening the front one more snaps it)
-      const wl = sm((t - P.tOn) / 0.25) * (1 - sm((t - (P.tOff - 0.45)) / 0.25));
+      const wl = sm((t - P.tOn) / 0.25) * (1 - sm((t - (P.tOff - 0.55)) / 0.35));
       p.root.rot[2] += s.roll * (tune.backRoll ?? 18) * w;
       p.leg_R.knee += (tune.backKnee ?? 28) * wl; p.leg_R.flex += (tune.backFlex ?? 20) * wl;
       p.leg_L.knee -= (tune.frontKnee ?? 18) * wl; p.leg_L.flex -= (tune.frontFlex ?? 12) * wl;
@@ -125,4 +173,4 @@ function poseAt(H, sk, gear, P, t, variant = 'clean', tune = {}) {
   return { pose: p, c };
 }
 
-module.exports = { VARIANTS, cueFor, plan, crouch, poseAt };
+module.exports = { VARIANTS, TECHNIQUE, cueFor, plan, crouch, poseAt, onSurface };

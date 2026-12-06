@@ -10,6 +10,7 @@ import { Environment } from "./Environment";
 import { FeatureMesh } from "./Feature";
 import { FigureRider } from "./FigureRider";
 import { Rider } from "./Rider";
+import { TechniqueOverlay } from "./TechniqueOverlay";
 
 export type CameraPreset = "side" | "angle" | "back" | "front";
 
@@ -91,8 +92,10 @@ export function Scene(props: {
   refs: PlaybackRefs;
   preset: { name: CameraPreset; nonce: number };
   figure?: string | null; // a dressed rider model to play the clip with, when the clip names one
+  technique?: boolean; // draw the line, the centre of mass and the base of support
 }) {
-  const { skeleton, clip, gear, refs, preset, figure } = props;
+  const { skeleton, clip, gear, refs, preset, figure, technique } = props;
+  const tech = technique ? clip.file.meta.technique : undefined;
   const rootRef = useRef(new Vector3(-7, 0.9, 0));
   const figureClip = clip.file.meta.figure_clip;
   const stick = <Rider skeleton={skeleton} clip={clip} gear={gear} timeRef={refs.time} rootRef={rootRef} />;
@@ -125,6 +128,7 @@ export function Scene(props: {
       ) : (
         stick
       )}
+      {tech && <TechniqueOverlay tech={tech} fps={clip.fps} timeRef={refs.time} />}
       <Clock clip={clip} refs={refs} />
       <OrbitControls makeDefault enablePan={false} minDistance={1.5} maxDistance={14} maxPolarAngle={Math.PI * 0.49} />
       <CameraRig rootRef={rootRef} preset={preset} />

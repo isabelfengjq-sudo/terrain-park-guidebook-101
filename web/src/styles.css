@@ -171,3 +171,23 @@ a { color: var(--forest); }
 @media (prefers-reduced-motion: reduce) { .app { animation: none; } }
 .feature-cards { flex-wrap: wrap; }
 }
+
+/* Technique overlay: the toggle, the weight bars and the line's marks (guide colours: paper, tape red, stamp orange) */
+.tech-toggle { position: absolute; top: 48px; right: 10px; font: 600 13px/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #fbf6ec; background: rgba(20, 24, 30, 0.55); backdrop-filter: blur(6px); border: 1px solid rgba(251, 246, 236, 0.35); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+.tech-toggle.on { background: #fbf6ec; color: #1d2430; }
+.tech-hud { position: absolute; left: 12px; right: 12px; bottom: 36px; display: grid; gap: 6px; padding: 8px 12px; border-radius: 10px; background: rgba(20, 24, 30, 0.55); backdrop-filter: blur(6px); color: #fbf6ec; pointer-events: none; max-width: 560px; }
+.tech-bar { display: grid; grid-template-columns: 74px 1fr 74px 150px; align-items: center; gap: 8px; font: 600 12px/1.1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; }
+.tech-end:last-of-type { text-align: left; }
+.tech-bar .tech-end:first-child { text-align: right; }
+.tech-track { position: relative; height: 6px; border-radius: 3px; background: rgba(251, 246, 236, 0.22); }
+.tech-zone { position: absolute; top: 0; bottom: 0; background: rgba(251, 246, 236, 0.45); border-radius: 3px; }
+.tech-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: rgba(251, 246, 236, 0.6); }
+.tech-marker { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #c21f2b; border: 2px solid #fbf6ec; transition: left 80ms linear; }
+.tech-readout { color: #ff8a1c; font-variant-numeric: tabular-nums; }
+.tech-mark { white-space: nowrap; font: 600 11px/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fbf6ec; background: rgba(20, 24, 30, 0.6); padding: 3px 7px; border-radius: 999px; }
+@media (max-width: 640px) {
+  .tech-hud { left: 8px; right: 8px; bottom: 34px; padding: 6px 8px; gap: 4px; }
+  .tech-bar { grid-template-columns: 52px 1fr 52px; gap: 6px; font-size: 10px; }
+  .tech-readout { display: none; }
+  .tech-toggle { top: 76px; padding: 6px 10px; font-size: 12px; }
+}

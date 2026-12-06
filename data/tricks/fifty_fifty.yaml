@@ -40,6 +40,7 @@ cues:
     phase: approach
     scope: both
     feature: all
+    metric: approach_line
     sources: [nzsia_box_5050, hk_rails_boxes]
 
   - id: eyes_to_the_end
@@ -63,7 +64,7 @@ cues:
     phase: [takeoff, slide]
     scope: both
     feature: all
-    metric: fore_aft_balance
+    metric: weight_split
     sources: [whitelines_5050, nzsia_box_5050, rhythm_box_to_rail]
 
   - id: dont_lean_back
