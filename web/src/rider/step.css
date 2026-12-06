@@ -1,8 +1,0 @@
-/* The guide's rider step: a round snapshot of each rider and its name. */
-.rider-chips { display: flex; gap: 8px; }
-.rider-chip { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 12px 3px 3px; font-weight: 600; font-size: 14px; color: var(--muted); }
-.rider-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 45%; background: #0b0f0d; box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px transparent; }
-.rider-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
-.rider-chip.active img { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent); }
-.rider-chip:hover:not(.active) { color: var(--ink); }
-@media (max-width: 900px) { .rider-chips { flex-wrap: wrap; } }

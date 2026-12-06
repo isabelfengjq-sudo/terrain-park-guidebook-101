@@ -28,7 +28,7 @@ export function Viewer(props: {
   skeleton: SkeletonSpec;
   motion: MotionFile;
   gear: Gear;
-  /** The rider picked on the poster wall; its model plays the clip when the motion names one. */
+  /** The rider model that plays the clip when the motion names one. */
   figure: string | null;
   onPhase: (p: PhaseId) => void;
 }) {

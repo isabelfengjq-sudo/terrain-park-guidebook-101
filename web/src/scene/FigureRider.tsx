@@ -3,11 +3,14 @@ import { useEffect, useMemo } from "react";
 import { AnimationMixer, type Object3D, type SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import type { Gear } from "../types";
 import { boardMesh, type FigureLook, poleMesh, skiMesh } from "./figureGear";
 
-// The dressed riders (listed in rider/riders.ts), baked by rig/bake.js: one glTF model per look, holding the skinned
-// figure, its gear anchors and every clip (the 50-50 on each feature, clean and with each common mistake, and the
-// look's own air trick).
+// The dressed riders, baked by rig/bake.js: one glTF model per look, holding the skinned figure, its gear anchors and
+// every clip (the 50-50 on each feature, clean and with each common mistake, and the look's own air trick).
+// The coach shows one rider per gear for now; rig/looks.js holds three more looks, baked with `node rig/bake.js <id>`.
+export const FIGURE: Record<Gear, string> = { ski: "neon", snowboard: "dusk" };
+
 export const figureUrl = (id: string) => `${import.meta.env.BASE_URL}riders/${id}.glb`;
 
 const pelvisPos = new Vector3();
