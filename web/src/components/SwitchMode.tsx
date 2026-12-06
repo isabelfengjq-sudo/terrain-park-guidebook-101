@@ -1,15 +1,18 @@
 import type { Gear, Trick } from "../types";
 
+const ON: Record<Gear, string> = { ski: "on skis", snowboard: "on a snowboard" };
+
+/** What carries over between skis and a snowboard for this trick, and what flips. */
 export function SwitchMode({ trick, gear, onSwitch }: { trick: Trick; gear: Gear; onSwitch: (g: Gear) => void }) {
   const other: Gear = gear === "ski" ? "snowboard" : "ski";
-  const label = (g: Gear) => (g === "ski" ? "Skis" : "Snowboard");
   return (
     <div className="switch">
-      <p className="lead">
-        Switching gear mid-day? Here's what carries over and what flips for the {trick.name}.
-      </p>
+      <div className="card-head">
+        <h2>Skis vs board</h2>
+      </div>
+      <p className="card-goal">Riding both? Here's what carries over for the {trick.name} and what changes.</p>
       <h3>Same on both</h3>
-      <ul className="same">
+      <ul className="plain">
         {trick.switch_mode.same_on_both.map((s) => (
           <li key={s}>{s}</li>
         ))}
@@ -19,7 +22,7 @@ export function SwitchMode({ trick, gear, onSwitch }: { trick: Trick; gear: Gear
         <div className="compare-row compare-head">
           <span />
           <span className={gear === "ski" ? "now" : ""}>Skis</span>
-          <span className={gear === "snowboard" ? "now" : ""}>Snowboard</span>
+          <span className={gear === "snowboard" ? "now" : ""}>Board</span>
         </div>
         {trick.switch_mode.what_changes.map((r) => (
           <div className="compare-row" key={r.topic}>
@@ -29,8 +32,8 @@ export function SwitchMode({ trick, gear, onSwitch }: { trick: Trick; gear: Gear
           </div>
         ))}
       </div>
-      <button className="primary" onClick={() => onSwitch(other)}>
-        Switch to {label(other).toLowerCase()}
+      <button type="button" className="card-action" onClick={() => onSwitch(other)}>
+        Watch it {ON[other]}
       </button>
     </div>
   );

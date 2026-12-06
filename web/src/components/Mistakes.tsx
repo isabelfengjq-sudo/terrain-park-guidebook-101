@@ -12,41 +12,53 @@ export function Mistakes({ content, trick, feature }: { content: Content; trick:
   const sourceIds = new Set([...trick.cues.flatMap((c) => c.sources), ...feature.sources, ...trick.safety.sources]);
   return (
     <div className="mistakes">
-      <h3>Common mistakes</h3>
+      <div className="card-head">
+        <h2>Mistakes</h2>
+      </div>
       <ul className="mistake-list">
         {trick.common_mistakes.map((m) => (
           <li key={m.mistake}>
             <strong>{m.mistake}</strong>
             <span>
-              <em>Usually:</em> {m.likely_cause}
+              <em>Usually</em> {m.likely_cause}
             </span>
             <span>
-              <em>Fix:</em> {m.fix}
+              <em>Fix</em> {m.fix}
             </span>
           </li>
         ))}
       </ul>
 
       <h3>Park Smart</h3>
-      <div className="chips">
+      <div className="smart">
         {trick.safety.park_smart.map((s) => (
-          <span key={s} className="chip static">
+          <span key={s} className="mini-tape">
             {PARK_SMART[s] ?? s}
           </span>
         ))}
       </div>
-      <ul>
+      <ul className="plain">
         {trick.safety.notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
       </ul>
 
       <h3>Sources</h3>
-      <ul className="sources">
+      <ul className="plain sources">
         {[...sourceIds].map((id) => {
           const s = content.sources[id];
           if (!s) return null;
-          return <li key={id}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> : s.title}</li>;
+          return (
+            <li key={id}>
+              {s.url ? (
+                <a href={s.url} target="_blank" rel="noreferrer">
+                  {s.title}
+                </a>
+              ) : (
+                s.title
+              )}
+            </li>
+          );
         })}
       </ul>
     </div>
