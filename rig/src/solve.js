@@ -90,7 +90,7 @@ function massOffset(H, sk, gear, xf) {
 // mistake starts from the same balance. Each sampled frame takes one Newton step on a numeric Jacobian.
 const balanceCache = new WeakMap();
 function balanceTrack(H, sk, gear, geo, P, fps, tune) {
-  const key = `${gear}|${JSON.stringify(geo)}|${fps}|${JSON.stringify(tune || {})}`;
+  const key = `${gear}|${JSON.stringify(geo)}|${fps}|${JSON.stringify(tune || {})}|${P.tTake.toFixed(5)}|${P.tEnd.toFixed(5)}`;   // (a late line's timing differs a little)
   if (!balanceCache.has(sk)) balanceCache.set(sk, new Map());
   const cache = balanceCache.get(sk);
   if (cache.has(key)) return cache.get(key);

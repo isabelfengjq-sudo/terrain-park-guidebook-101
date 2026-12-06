@@ -135,14 +135,21 @@ def pressure_point(com: np.ndarray, fps: float, surface_y: np.ndarray, smooth_s:
     Accelerations come from the centre of mass smoothed over `smooth_s` (video jitter would
     otherwise swamp them). With no acceleration it is the point straight below the centre of mass.
 
-    `base`: the feet's path. When given, the sideways acceleration is the feet's, not the centre
-    of mass's: in a turn the body leans as the turn needs (quasi-statically), so a rider leaning
-    just right for the turn presses the middle of the base, and leaning too far in or out shows.
-    (Taken from the centre of mass, the lean's own quick changes would swamp it.)
+    `base`: the feet's path. When given, the sideways acceleration (square to the direction of
+    travel, on the snow's plane) is the feet's, not the centre of mass's: in a turn the body leans
+    as the turn needs (quasi-statically), so a rider leaning just right for the turn presses the
+    middle of the base, and leaning too far in or out shows. (Taken from the centre of mass, the
+    lean's own quick changes would swamp it.) Along the travel and vertically it stays the centre
+    of mass's, where pops, landings and braking live.
     """
     a = _accel(com, fps, smooth_s)
     if base is not None:
-        a[:, 2] = _accel(base, fps, smooth_s)[:, 2]
+        sig = max(smooth_s * fps, 0.5)
+        vel = np.gradient(gaussian_filter1d(base, sig, axis=0, mode="nearest"), 1 / fps, axis=0)
+        travel = _unit(vel * [1, 0, 1])
+        side = np.stack([-travel[:, 2], np.zeros(len(travel)), travel[:, 0]], axis=1)
+        a_base = _accel(base, fps, smooth_s)
+        a += (np.sum(a_base * side, axis=1) - np.sum(a * side, axis=1))[:, None] * side
     h = com[:, 1] - surface_y
     denom = np.maximum(G + a[:, 1], 0.2 * G)
     p = com.copy()
@@ -178,9 +185,7 @@ def technique_tracks(skel: Skeleton, motion: Motion, gear: str) -> dict[str, np.
     path = (soles["heel_l"] + soles["toe_l"] + soles["heel_r"] + soles["toe_r"]) / 4
     contact = in_contact(motion, pos, skel)
     surf = np.where(contact, path[:, 1], surface_height(geo, com[:, 0]))
-    cop = pressure_point(com, motion.fps, surf)
-    # across the gear the turn's acceleration is taken from the feet
-    cop[:, 2] = pressure_point(com, motion.fps, surf, base=path)[:, 2]
+    cop = pressure_point(com, motion.fps, surf, base=path)
 
     al, ar = pos[:, skel.idx("left_ankle")], pos[:, skel.idx("right_ankle")]
     if gear == "snowboard":
