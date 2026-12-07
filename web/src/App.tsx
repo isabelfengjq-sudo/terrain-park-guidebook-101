@@ -116,7 +116,7 @@ export default function App() {
             <p>Refresh the trick before you drop in.</p>
           </div>
         </button>
-        <a className="repo" href="https://github.com/isabelfengjq-sudo/terrain-park-guidebook-101" target="_blank" rel="noreferrer">
+        <a className="repo" href="https://github.com/snow-addict-space/terrain-park-guidebook-101" target="_blank" rel="noreferrer">
           How it's built
         </a>
       </header>

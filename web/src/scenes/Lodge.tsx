@@ -4,7 +4,7 @@ import type { Gear } from "../types";
 import { PICKS, PLATE } from "./lodge/photo";
 import { PhotoPicker } from "./PhotoPicker";
 
-const REPO = "https://github.com/isabelfengjq-sudo/terrain-park-guidebook-101";
+const REPO = "https://github.com/snow-addict-space/terrain-park-guidebook-101";
 
 export function Lodge({ onPick }: { onPick: (g: Gear) => void }) {
   return (
