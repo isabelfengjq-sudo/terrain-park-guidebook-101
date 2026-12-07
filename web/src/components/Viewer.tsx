@@ -3,6 +3,7 @@ import { MotionClip } from "../motion";
 import { type CameraPreset, Scene, type PlaybackRefs } from "../scene/Scene";
 import type { Gear, MotionFile, PhaseId, SkeletonSpec } from "../types";
 import { PHASES } from "../types";
+import { TechniqueHud } from "./TechniqueHud";
 
 const PHASE_LABEL: Record<PhaseId, string> = {
   approach: "Approach",
@@ -44,6 +45,8 @@ export function Viewer(props: {
   const [time, setTime] = useState(0);
   const [preset, setPreset] = useState<{ name: CameraPreset; nonce: number }>({ name: "angle", nonce: 0 });
   const showFigure = Boolean(motion.meta.figure_clip);
+  const [showTech, setShowTech] = useState(true);
+  const tech = motion.meta.technique;
   const phase = clip.phaseAt(time);
 
   // Restart the clip when the gear or feature changes.
@@ -90,6 +93,7 @@ export function Viewer(props: {
           refs={refs}
           preset={preset}
           figure={showFigure ? figure : null}
+          technique={showTech && Boolean(tech)}
         />
         <div className="viewer-badge" title={source.note}>
           {BADGE[source.kind]}
@@ -113,6 +117,13 @@ export function Viewer(props: {
             </button>
           ))}
         </div>
+        {tech && (
+          <button className={showTech ? "tech-toggle on" : "tech-toggle"} onClick={() => setShowTech((v) => !v)}
+            aria-pressed={showTech} title="The line, the centre of mass and where the weight is">
+            Technique
+          </button>
+        )}
+        {tech && showTech && <TechniqueHud tech={tech} fps={clip.fps} time={time} gear={gear} />}
         <div className="viewer-hint">Drag to rotate · pinch or scroll to zoom</div>
       </div>
 

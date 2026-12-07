@@ -105,6 +105,7 @@ export interface MotionFile {
     variant?: string; // rig reference: "clean" or a common mistake
     cue?: string | null; // the cue a mistake breaks
     figure_clip?: string; // the same clip in the rider models (public/riders/*.glb)
+    technique?: Technique; // centre of mass, weight split and the line (tp101/technique.py)
   };
   root_pos: [number, number, number][];
   quats: number[][];
@@ -112,3 +113,20 @@ export interface MotionFile {
 
 export const cueApplies = (c: Cue, gear: Gear, feature: string) =>
   (c.scope === "both" || c.scope === gear) && (c.feature === "all" || c.feature === feature);
+
+type V3 = [number, number, number];
+type PhaseSplit = { fore_aft: number | null; side: number | null; com_offset: number | null };
+
+/** Technique tracks, one entry per frame. Splits are null in the air. */
+export interface Technique {
+  com: V3[]; // centre of mass
+  cop: V3[]; // centre of pressure on the surface
+  path: V3[]; // the feet's line on the snow
+  support: [V3, V3, V3, V3][]; // the boots' soles: the base of support
+  fore_aft: (number | null)[]; // board: share on the front foot. Ski: heel 0 .. toe 1
+  side: (number | null)[]; // board: heel edge 0 .. toe edge 1. Ski: share on the right ski
+  marks: { start: V3; lined_up: V3; pop: V3 };
+  line: { lined_up_m_before_pop: number; heading_at_pop_deg: number; offset_at_pop_cm: number; max_heading_deg: number };
+  by_phase: Record<string, PhaseSplit>;
+  riders?: { takes: number } & Record<string, Record<string, [number, number] | null> | number>;
+}

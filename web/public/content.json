@@ -108,6 +108,34 @@
    "definition": "Roll of the ski or board relative to the feature surface.",
    "unit": "degrees",
    "confidence": "not_measurable_yet"
+  },
+  {
+   "id": "weight_split",
+   "name": "Weight between the feet",
+   "definition": "Where the centre of pressure falls between the feet: on a snowboard the share on the front foot (0.5 = an even 50/50); on skis from the heel (0) to the toe (1) of the boots, about 0.7 over the balls of the feet. The centre of pressure is the zero-moment point of the centre of mass: straight below it at a steady speed, shifted when the rider brakes, speeds up or turns. An estimate from body position, not a pressure measurement.\n",
+   "unit": "fraction",
+   "confidence": "medium"
+  },
+  {
+   "id": "edge_weight",
+   "name": "Weight across the gear",
+   "definition": "Snowboard: where the centre of pressure falls from the heel edge (0) to the toe edge (1); 0.5 is a flat base. Skis: the share on the right ski.\n",
+   "unit": "fraction",
+   "confidence": "low"
+  },
+  {
+   "id": "com_over_feature",
+   "name": "Centre of mass over the feature",
+   "definition": "The centre of mass across the feature from its centre line. Over a box or a rail it should stay within the width of the feature.\n",
+   "unit": "metres",
+   "confidence": "medium"
+  },
+  {
+   "id": "approach_line",
+   "name": "Approach line",
+   "definition": "How far before the pop the feet are travelling straight along the feature (within 3 deg) and on its centre line (within 15 cm), and stay so to the pop. A late line turns onto the feature in the last metre.\n",
+   "unit": "metres",
+   "confidence": "medium"
   }
  ],
  "sources": {
@@ -208,7 +236,7 @@
      ],
      "scope": "both",
      "feature": "all",
-     "metric": null,
+     "metric": "approach_line",
      "sources": [
       "nzsia_box_5050",
       "hk_rails_boxes"
@@ -260,7 +288,7 @@
      ],
      "scope": "both",
      "feature": "all",
-     "metric": "fore_aft_balance",
+     "metric": "weight_split",
      "sources": [
       "whitelines_5050",
       "nzsia_box_5050",
@@ -527,6 +555,11 @@
      "cue": "eyes_to_the_end",
      "figure_clip": "fifty_fifty/flat_box/eyes_down"
     },
+    "late_line": {
+     "file": "motion/fifty_fifty__ski__flat_box__late_line.json",
+     "cue": "straight_approach",
+     "figure_clip": "fifty_fifty/flat_box/late_line"
+    },
     "lean_back": {
      "file": "motion/fifty_fifty__ski__flat_box__lean_back.json",
      "cue": "dont_lean_back",
@@ -554,6 +587,11 @@
      "file": "motion/fifty_fifty__ski__tube__eyes_down.json",
      "cue": "eyes_to_the_end",
      "figure_clip": "fifty_fifty/tube/eyes_down"
+    },
+    "late_line": {
+     "file": "motion/fifty_fifty__ski__tube__late_line.json",
+     "cue": "straight_approach",
+     "figure_clip": "fifty_fifty/tube/late_line"
     },
     "lean_back": {
      "file": "motion/fifty_fifty__ski__tube__lean_back.json",
@@ -583,6 +621,11 @@
      "cue": "eyes_to_the_end",
      "figure_clip": "fifty_fifty/flat_box/eyes_down"
     },
+    "late_line": {
+     "file": "motion/fifty_fifty__snowboard__flat_box__late_line.json",
+     "cue": "straight_approach",
+     "figure_clip": "fifty_fifty/flat_box/late_line"
+    },
     "lean_back": {
      "file": "motion/fifty_fifty__snowboard__flat_box__lean_back.json",
      "cue": "dont_lean_back",
@@ -610,6 +653,11 @@
      "file": "motion/fifty_fifty__snowboard__tube__eyes_down.json",
      "cue": "eyes_to_the_end",
      "figure_clip": "fifty_fifty/tube/eyes_down"
+    },
+    "late_line": {
+     "file": "motion/fifty_fifty__snowboard__tube__late_line.json",
+     "cue": "straight_approach",
+     "figure_clip": "fifty_fifty/tube/late_line"
     },
     "lean_back": {
      "file": "motion/fifty_fifty__snowboard__tube__lean_back.json",

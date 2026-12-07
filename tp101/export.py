@@ -22,6 +22,7 @@ from .motion import Motion, Skeleton
 from .quality import quality_report
 from .schema import load_content
 from .standin import FEATURES, build_standin
+from .technique import overlay, rider_ranges
 from .template import build_template, gap_score, template_spread
 
 SKELETON_PATH = DATA_DIR / "skeleton" / "smpl22.json"
@@ -89,6 +90,9 @@ def export_all(out_dir: Path = WEB_PUBLIC, recovered_dir: Path = RECOVERED_DIR,
                 variants = rig.get((trick.id, gear, feature), {})
                 motion = best_motion(skel, group, gear, feature, variants)
                 motion.meta["quality"] = score_against_riders(skel, motion, group, gear)
+                motion.meta["technique"] = overlay(skel, motion, gear)
+                if group:
+                    motion.meta["technique"]["riders"] = rider_ranges(skel, group, gear)
                 name = motion_filename(trick.id, gear, feature)
                 path = out_dir / "motion" / name
                 path.write_text(json.dumps(motion.to_json(), separators=(",", ":")))
@@ -102,6 +106,7 @@ def export_all(out_dir: Path = WEB_PUBLIC, recovered_dir: Path = RECOVERED_DIR,
                         if variant == "clean":
                             continue
                         m.meta["quality"] = quality_report(skel, m, gear)
+                        m.meta["technique"] = overlay(skel, m, gear)
                         vname = motion_filename(trick.id, gear, feature).replace(".json", f"__{variant}.json")
                         vpath = out_dir / "motion" / vname
                         vpath.write_text(json.dumps(m.to_json(), separators=(",", ":")))
